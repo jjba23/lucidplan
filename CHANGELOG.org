@@ -26,6 +26,12 @@ maak migrate
 
 ----------------------------------
 
+* v1.18.4 (2026-11-30)
+
+** Changed
+
+- The release logic is one ritual, the same in every project: `maak release' writes the copies, the notes, the commit, the tag, the push and the release on the forge.
+
 * v1.18.3 (2026-11-30)
 
 ** Changed
@@ -898,10 +904,4 @@ Migration will be needed:
 #+begin_src sql
 ALTER TABLE ticket ADD COLUMN priority INTEGER;
 #+end_src
-
-* 1.18.4 (2026-11-30)
-
-** Changed
-
-- The release logic is one ritual, the same in every project: `maak release' writes the copies, the notes, the commit, the tag, the push and the release on the forge.
 
