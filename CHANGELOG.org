@@ -26,6 +26,12 @@ maak migrate
 
 ----------------------------------
 
+* v1.18.5 (2026-12-02)
+
+** Changed
+
+- Builds against Guix master at ecbebf72 and the channel that carries jointhefreeworld 2.0.9; nothing else changed.
+
 * v1.18.4 (2026-11-30)
 
 ** Changed
