@@ -326,6 +326,10 @@ projects are installed under share/olive-css/resources/css.")
                           guile-gcrypt
                           watchexec
                           guile-orgwebalchemy
+                          ;; `maak js' compiles the scripts the pages inline with
+                          ;; this: the sources are TypeScript, the files a page
+                          ;; carries are what it writes beside them.
+                          (specification->package "node-typescript")
                           ;; The reference `maak docs' generates is written by
                           ;; guile-dokgen, which comes from the
                           ;; jointhefreeworld channel rather than from Guix.

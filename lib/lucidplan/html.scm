@@ -40,10 +40,13 @@
 ;; in by that page alone.  The last one is the page's polish (see
 ;; `pub/js/lucidplan-luxe.js'): it is on every page too, because every page has
 ;; a bar, cards and sections that arrive.
+;;
+;; Each of these is compiled from `resources/ts/' by `maak js': what is listed
+;; here is the file a page carries, never the source it was written in.
 (define-public asset-library
   (build-asset-library '("pub/js/tickets.js" "pub/js/symbanta.js"
                          "pub/js/password-strength.js" "pub/js/poker.js"
-                         "pub/js/lp-select.js"
+                         "pub/js/lp-select.js" "pub/js/search.js"
                          "pub/js/lucidplan-luxe.js")))
 
 ;; The footer says only what a footer is for: what this instance is, under
@@ -1211,28 +1214,10 @@ to draw when MESSAGE is @code{#f}."
 (begin
   (define* (search-box G_
                        #:key search-query)
-    `((script
-       "
-function addSearchQueryParam(form) {
-  const searchInput = document.getElementsByName('search')[0];
-
-  if (searchInput.value) {
-    const urlSearchParams = new URLSearchParams(window.location.search);
-    var params = Object.fromEntries(urlSearchParams.entries());
-
-    params.search = encodeURIComponent(searchInput.value);
-
-    const q = Object.entries(params).map((k,_)=>`${k[0]}=${k[1]}`).reduce((a,b) => `${a}&${b}`);
-
-    console.log(q);
-    console.log(`${window.location.pathname}?${q}`);
-
-    window.location.href = `${window.location.pathname}?${q}`;
-    return false; // Prevent the default form submission
-  }
-  return true; // Allow default submission if the input is empty
-}
-")
+    `(;; The box's script is a compiled one, inlined where it is needed rather
+      ;; than on every page: it is the only thing on this page that knows what a
+      ;; search does to the address.  See `resources/ts/search.ts'.
+      (script ,(assoc-ref asset-library "pub/js/search.js"))
       (div (@ (class ,(mk-class '(my-3))))
            (form (@ (onsubmit "addSearchQueryParam(this)"))
                  (div (@ (class ,(mk-class '(flex flex-row

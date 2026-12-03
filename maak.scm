@@ -9,7 +9,7 @@
             i18n-extract* i18n-init* i18n-init-en i18n-init-es i18n-init-ja 
             i18n-init-nl i18n-merge i18n-merge* i18n-new-template 
             i18n-sources i18n-update-template import-production-database 
-            import-production-env init-db kill-server local-login migrate 
+            import-production-env init-db js kill-server local-login migrate 
             olive-css production-server repl server slurp test version 
             version-check sync-version release)
   #:declarative? #t
@@ -79,8 +79,12 @@
 (define i18n-locales
   '(en_US nl_NL es_ES ja_JP))
 
+;;; The file types a running server is restarted for.  A script is watched in
+;;; its source form rather than its compiled one: `maak js' writes `pub/js' out
+;;; of `resources/ts', so a saved `.ts' is the change, and the restart that
+;;; follows compiles it before the server reads it.
 (define hot-reload-file-types
-  '(scm css js))
+  '(scm css ts))
 
 ;; The Emacs Lisp script to run for publishing the manual.  The manual is the
 ;; README: the two documents were merged into one, so the HTML the project's
@@ -423,7 +427,11 @@ path, so a test names the module it tests the way the application does."
                                      "--on-busy-update=restart"
                                      "--shell" "bash"
                                      "--watch" "."
-                                     "--" "maak" "server")))
+                                     ;; A saved script is a source rather than
+                                     ;; the file a page carries, so it is
+                                     ;; compiled before the server that reads it
+                                     ;; is started again.
+                                     "--" "maak" "js" "&&" "maak" "server")))
 
 (define (hr)
   "Alias to hot-reloading."
@@ -536,6 +544,28 @@ kilobytes, and the file is checked in because it is what an instance serves."
     (time-machine-manifest-shell (list "guile" "-L" "./lib" "-L" "."
                                        "resources/olive-css/prune.scm")
                                  #:verbose? #t)))
+
+;;; The scripts a page carries, and how they are compiled.
+;;;
+;;; Each one is written in TypeScript under `resources/ts' and compiled to the
+;;; file of the same name under `pub/js', which is what the framework reads at
+;;; start-up and writes into the page.  There is no bundler and no module
+;;; system -- a source is a plain script, so what the compiler writes is what a
+;;; browser runs -- and the compiled file is checked in for the same reason the
+;;; stylesheet is: it is what an instance serves.
+(define (js)
+  "Compile the scripts the pages inline from the TypeScript they are written in.
+
+One command, no configuration: `tsconfig.json' names the sources, the output
+directory and the strictness, so this task and an editor agree about what the
+code is.  A source that does not type-check writes nothing, which is what keeps
+a broken script from ever being what a page serves.
+
+Run it after changing a script: an instance inlines `pub/js/', not
+`resources/ts/'.  The suite reads the same files, so a compiled script left
+behind its source is a red test rather than a page running old code."
+  (time-machine-manifest-shell (list "tsc" "-p" "tsconfig.json")
+                              #:verbose? #t))
 
 (define (fetch-assets)
   "Refresh the theme files this instance serves itself, from where they came from.

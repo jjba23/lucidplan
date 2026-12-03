@@ -75,7 +75,7 @@ like Jira and Trello, and experiencing the insane frustrations they bring.
 :CUSTOM_ID: what-it-is-built-with
 :END:
 
-Built with [[https://www.gnu.org/software/guile/][Guile Scheme]] and [[https://artanis.dev/][GNU Artanis]], [[https://sqlite.org/][SQLite]], [[https://codeberg.org/jjba23/olive-css][Olive CSS]] and some small sprinkles of vanilla JavaScript.
+Built with [[https://www.gnu.org/software/guile/][Guile Scheme]] and [[https://artanis.dev/][GNU Artanis]], [[https://sqlite.org/][SQLite]], [[https://codeberg.org/jjba23/olive-css][Olive CSS]] and a few small scripts written in TypeScript.
 
 ------------------
 
@@ -820,6 +820,22 @@ vendored sheet carries has the steps 100, 300, 500, 700 and 900 for a colour,
 and an alpha of 1, 5, 10, 25, 50, 75, 90 or 95 for a tint; a shade picked from
 any other ladder (~stone-200~, ~onyx-800~, ~bg-stone-300/45~) paints nothing,
 and a colour of another project's palette (~naples-yellow~) is not there at all.
+
+The scripts a page carries are written the same way.  Each one is a file under
+~resources/ts~ in TypeScript, compiled by ~maak js~ to the file of the same name
+under ~pub/js~, which the framework reads at start-up and writes into the page.
+The compiled file is checked in because it is what an instance serves, so run
+~maak js~ after changing a script -- the suite compiles the sources again and
+compares them, so a script left behind its source is a red test rather than a
+page running old code.  ~maak hot-reload~ compiles before it restarts, so a
+saved ~.ts~ is one page reload away.
+
+There is no bundler and no module system: a source is a plain script, so what
+the compiler writes is what a browser runs, and a function declared at the top of
+one is the global a view calls from an ~onclick~.  ~tsconfig.json~ is the whole
+of the configuration -- the sources, the output directory and ~strict~ -- and a
+source that does not type-check writes nothing, so a broken script is never what
+a page serves.
 
 ** Configuring the instance
 :PROPERTIES:

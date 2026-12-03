@@ -1,0 +1,43 @@
+/* lucidplan - free and open project management for everyone
+ *
+ * SPDX-License-Identifier: MIT
+ * Copyright © Josep Bigorra <jjbigorra@gmail.com>
+ */
+
+// The scripts a page carries, and how they are compiled.
+//
+// A source is written under `resources/ts' and compiled to the file beside it
+// under `pub/js', which is what the framework reads at start-up and writes into
+// the page (`maak js' compiles them; the suite checks the served file is the
+// one the compiler writes).
+//
+// There is no bundler and no module system: each source is a plain script, so
+// what the compiler writes is what a browser runs -- no `import', no wrapper,
+// no runtime -- and a function declared at the top of a source is the global a
+// view calls from an `onclick'.  That is also why one source can see another's
+// globals, exactly as the inlined scripts see each other on one page.
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+
+    // A script that does not type-check is not written, so a broken source can
+    // never be what a page serves.
+    "noEmitOnError": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+
+    // The commentary each source carries is the design of the file, and it
+    // travels with the compiled script the way it does with any source.
+    "removeComments": false,
+    "newLine": "lf",
+
+    "rootDir": "resources/ts",
+    "outDir": "pub/js"
+  },
+  "include": ["resources/ts/**/*.ts"]
+}
