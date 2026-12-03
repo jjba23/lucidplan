@@ -26,6 +26,14 @@ maak migrate
 
 ----------------------------------
 
+* v1.20.0 (2026-12-03)
+
+** Changed
+
+- The scripts a page carries are written in TypeScript now, in `resources/ts`, and compiled by `maak js` into the files under `pub/js` that the framework reads at start-up and inlines.  There is no bundler and no module system, deliberately: each file is inlined on its own, so there is nothing to bundle, and a module would confine the globals the markup calls (`onclick="dragTicketStart(event)"`) to one scope.  What `strict` buys instead is the checking: a `querySelector` result is read only after it is known to be there, an event's `dataTransfer` is written to only after the same, and a source that does not type-check writes nothing at all, so a broken script is never what a page serves.  The compiled files are checked in for the same reason the stylesheet is -- they are what an instance serves -- and a new spec compiles the sources again and compares, so a script left behind its source is a red test rather than a page running old code.
+  
+  The search box's script is one of those files rather than a string inside a Scheme view, which fixed two things it had been doing wrong: it encoded the new parameter and then joined every parameter raw, so a value holding an `&` arrived at the server as two, and it logged the address it was building, twice over.  It is `URLSearchParams` in both directions now, and the address is written once.  `maak hot-reload` compiles before it restarts, watching `.ts` rather than the `.js` the compiler writes, so a saved script is one page reload away.
+
 * v1.19.1 (2026-12-03)
 
 ** Changed
