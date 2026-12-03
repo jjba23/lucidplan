@@ -26,6 +26,16 @@ maak migrate
 
 ----------------------------------
 
+* v1.19.1 (2026-12-03)
+
+** Changed
+
+- Reading the classes back: the stylesheet a page reads carries every class a view or a script names again.  The scan followed only the argument of `(mk-class '(...))`, so the class lists a view hands to the framework's components as keyword arguments -- the whole type scale, the bar's tint and shadow and sticky position, a card's shadow -- and the drop highlight `pub/js/tickets.js' adds to a dragged card were pruned away: a page kept its layout and lost its type, and the bar's near-white ink was left on a near-white page.  What is read now is the quoting itself, wherever a view writes one, and the scripts under `pub/js' are read beside it, so `pub/css/lucidplan.olive.min.css' is 18 KB rather than 14 KB and carries the rules it had dropped.
+  
+  Six names asked for a step no stylesheet generates, and a wider scan only proves the rules the framework has are kept, so those are corrected too: the chip and recessed tints (they named `stone-200', `onyx-800' and an `/45' alpha, and are `stone-300/50' and `onyx-700/50' now), the aurora's gold wash (`naples-yellow' belongs to the framework's general stylesheet, not to this instance's palette of seven families, so the warm disc is the palette's own `floral-white-900'), and a backlog field's width (`w-48' rather than `w-40').  In the light theme the bar is tinted 90% rather than 75%: the ink it carries measured 3.5:1 on the 75% composite, under AA for the words a reader navigates by, and measures 4.9:1 at 90%.  An Org link in the dark theme wore `dark:text-jeans-blue:300', which is no class at all, and wears `dark:text-jeans-blue-300' now.
+  
+  The suite reads the file the pages link, so a stylesheet left behind by a view change is a red test rather than a page that renders wrong.
+
 * v1.19.0 (2026-12-03)
 
 ** Changed
