@@ -799,13 +799,27 @@ from their sources when you want them current.
 
 The utility stylesheet the pages link, ~pub/css/lucidplan.olive.min.css~, is
 generated rather than written: ~maak olive-css~ fetches the stylesheet the pinned
-Olive CSS release ships for LucidPlan, reads every class the views name (the
-quoted lists handed to ~mk-class~, and the SXML attributes beside them) and keeps
-only the rules those classes reach -- fourteen kilobytes instead of almost four
-megabytes.  Run it again when a view gains a class, and read the line that
-follows: it counts the names no stylesheet defines, and a class that asks for an
-opacity step the framework does not generate is not counted there but named, with
-the build failing until it is corrected.
+Olive CSS release ships for LucidPlan, reads every class the sources name, and
+keeps only the rules those classes reach -- kilobytes instead of almost four
+megabytes.
+
+What it reads is the quoting, because a class list in this project is quoted
+data: a list handed to ~mk-class~, one handed to a component as a keyword
+argument (~#:size '(text-3xl md:text-5xl)~, ~#:tint ', ~#:shadow '), one bound to
+a name and appended into another, and the scripts under ~pub/js~, which add a
+class to a card while it is dragged.  Run it again when a view gains a class or
+the file a page reads will not carry it -- the suite reads the same file, so a
+stylesheet left behind is a red test rather than a page that renders wrong.
+
+The lines the task prints are worth reading too.  One counts the names no
+stylesheet defines: hooks, icon names and markup words, which is most of them.
+The other names a class that asks for an opacity step the framework does not
+generate, and the build fails until it is corrected -- such a class selects no
+rule, so the surface it was meant to tint is not tinted at all.  The palette the
+vendored sheet carries has the steps 100, 300, 500, 700 and 900 for a colour,
+and an alpha of 1, 5, 10, 25, 50, 75, 90 or 95 for a tint; a shade picked from
+any other ladder (~stone-200~, ~onyx-800~, ~bg-stone-300/45~) paints nothing,
+and a colour of another project's palette (~naples-yellow~) is not there at all.
 
 ** Configuring the instance
 :PROPERTIES:

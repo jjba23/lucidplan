@@ -898,7 +898,7 @@ at the first of them."
              ,@(if required? '((required "required")) '())
              (placeholder ,label)
              (aria-label ,label)
-             (class ,(mk-class '(text-sm rounded-lg px-2 py-1 w-40
+             (class ,(mk-class '(text-sm rounded-lg px-2 py-1 w-48
                                          bg-transparent border-2
                                          border-stone-500/25
                                          dark:border-onyx-100/25

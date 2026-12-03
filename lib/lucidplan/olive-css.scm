@@ -13,11 +13,16 @@
 ;;;
 ;;; The views hand their classes to `mk-class' as quoted symbol lists, so the
 ;;; scan reads sources rather than rendered pages: the `scheme' mode follows
-;;; every `(mk-class '(...))' argument, and the SXML attributes beside it.  It
-;;; reads `app' and `lib', the two directories a page is rendered from, one call
-;;; each, rather than the whole checkout: the built manual, the vendored node
-;;; modules and a saved page under a dot directory all name classes no page asks
-;;; for.
+;;; every `(mk-class '(...))' argument, and the SXML attributes beside it.  Most
+;;; of a page's classes are not handed to `mk-class' at all, though -- they are
+;;; handed to a component as a keyword argument (`#:size '(text-3xl)') and built
+;;; into one inside the framework -- so the quoting itself is read too (see
+;;; `quoted-classes'), and the scripts that add a class to a card while it is
+;;; dragged are read beside them.
+;;;
+;;; It reads `app', `lib' and `pub/js' rather than the whole checkout: the built
+;;; manual, the vendored node modules and a saved page under a dot directory all
+;;; name classes no page asks for.
 ;;;
 ;;; One place knows the file fetched, the file written and the scan between
 ;;; them, so the build script and its test cannot drift.
@@ -25,6 +30,7 @@
 (define-module (lucidplan olive-css)
   #:declarative? #t
   #:use-module (ice-9 ftw)
+  #:use-module (ice-9 regex)
   #:use-module (ice-9 textual-ports)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-13)
@@ -34,6 +40,7 @@
             stylesheet-file
             scan-directories
             scanned-classes
+            quoted-classes
             defines-class?
             undefined-classes
             unsupported-steps
@@ -52,21 +59,53 @@
 (define stylesheet-file
   "pub/css/lucidplan.olive.min.css")
 
-;;; The directories a page is rendered from: the views that write it and the
-;;; code that feeds them.
+;;; The directories a page is rendered from, and the language each is written
+;;; in: the views and the library are Scheme, and the scripts add a class to a
+;;; card while it is dragged.  The pruner takes one directory per call, so each
+;;; is read on its own and the answer is their union.
 (define scan-directories
-  '("app" "lib"))
+  '((scheme "app" "lib")
+    (js "pub/js")))
+
+;;; A class list is quoted data -- `'(text-3xl md:text-5xl)' handed to a
+;;; component, `'(bg-stone-100/75)' bound to a name and appended into one,
+;;; `'align-bottom' as a lone name -- so the quoting is what this reads.  A quote
+;;; may stand away from the list it quotes, because `guix style' wraps a long
+;;; `(append '` onto the next line.
+(define quoted-list-regexp
+  (make-regexp "'[[:space:]]*\\(([^()]*)\\)"))
+
+(define quoted-name-regexp
+  (make-regexp "'([-[:alnum:]_@:./%]+)"))
+
+(define (quoted-classes text)
+  "The classes TEXT quotes, in a list or as a lone name.
+
+The words are escaped the way CSS spells them, and a word no stylesheet selects
+on is harmless: the prune keeps the rules a class reaches, and a quoted word
+that is not a class reaches none.  A script quotes a class the same way, so the
+same reader serves both languages."
+  (append (append-map (lambda (found)
+                        (class-names-in-text (match:substring found 1)))
+                      (list-matches quoted-list-regexp text))
+          (append-map (lambda (found)
+                        (class-names-in-text (match:substring found 1)))
+                      (list-matches quoted-name-regexp text))))
 
 (define (scanned-classes)
-  "The classes this project's sources name, escaped the way CSS spells them.
+  "The classes this project's sources name, escaped the way CSS spells them."
+  (delete-duplicates
+   (append-map
+    (lambda (root)
+      (parameterize ((scan-mode (car root))
+                     (scan-extractors (list quoted-classes)))
+        (append-map scan-used-classes (cdr root))))
+    scan-directories)))
 
-The two directories are read one at a time, because the pruner takes one
-directory per call and the answer is their union: a class in either is a class
-a page can render."
-  (delete-duplicates (append-map (lambda (directory)
-                                   (parameterize ((scan-mode 'scheme))
-                                     (scan-used-classes directory)))
-                                 scan-directories)))
+;; What can stand in front of the dot that opens a class selector: the start of
+;; the sheet, a block or selector boundary, or the space of a descendant.
+(define selector-openers
+  '(#\{ #\} #\, #\( #\) #\space #\newline #\tab #\> #\~ #\+))
 
 (define (defines-class? sheet class)
   "True when SHEET selects on CLASS, in a rule or in a state of one.
@@ -74,17 +113,22 @@ a page can render."
 A stylesheet writes the name after a dot and then ends the selector, carries a
 state or a combinator after it, or lists another selector beside it, so the name
 is looked for at one of those boundaries: `.p-2{' and `.p-2,' are rules, while
-`.p-24' is a longer name that merely starts the same way."
+`.p-24' is a longer name that merely starts the same way.  The dot has to open a
+selector as well: a dot inside a declaration's value -- `scale:1.1 1' -- follows
+a colon or a digit, and a name looked for there is a name the sheet never
+selects."
   (let loop
     ((from 0))
     (let ((at (string-contains sheet (string-append "." class) from)))
       (cond
         ((not at)
          #f)
-        ((let ((after (+ at 1 (string-length class))))
-           (or (>= after (string-length sheet))
-               (memv (string-ref sheet after)
-                     '(#\{ #\: #\, #\space #\newline #\tab #\> #\~))))
+        ((and (or (= at 0)
+                  (memv (string-ref sheet (- at 1)) selector-openers))
+              (let ((after (+ at 1 (string-length class))))
+                (or (>= after (string-length sheet))
+                    (memv (string-ref sheet after)
+                          '(#\{ #\: #\, #\space #\newline #\tab #\> #\~)))))
          #t)
         (else (loop (+ at 1)))))))
 

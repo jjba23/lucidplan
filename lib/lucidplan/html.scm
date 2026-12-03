@@ -116,8 +116,17 @@
 ;; read as fog rather than as depth, and the second one costs a second backdrop
 ;; pass for nothing -- so this is what a form inside a window, or a section
 ;; inside a card, is made of.
+;;
+;; The tint is `stone-300', the lightest step below the glass, and `onyx-700'
+;; in the dark theme.  The ladder the framework generates is
+;; 100/300/500/700/900 with nothing between, and the tints are
+;; 1/5/10/25/50/75/90/95, so a shade from some other palette's ladder
+;; (`stone-200', `onyx-800') selects no rule and leaves the surface untinted --
+;; which is what this one used to do.  An alpha the framework does not generate
+;; is refused by the build (see `unsupported-steps'), so only the ladder has to
+;; be remembered.
 (define-public recessed-tint-classes
-  '(bg-stone-200/45 dark:bg-onyx-800/45
+  '(bg-stone-300/50 dark:bg-onyx-700/50
                     border-2 border-stone-500/25 dark:border-onyx-100/25))
 
 ;; The surface of a chip: a fact, or a field a reader can change where it
@@ -126,7 +135,7 @@
 ;; a card and starts reading as a form; five tints read as what they are,
 ;; which is five values.
 (define-public chip-tint-classes
-  '(bg-stone-200/50 dark:bg-onyx-700/50))
+  '(bg-stone-300/50 dark:bg-onyx-700/50))
 
 ;;; ===== The window a pane can wear =====
 
@@ -267,7 +276,14 @@ anyone who asks for less motion -- each at its own pace and out of step with
 the others, because a still wash behind moving glass reads as a printed
 backdrop while a slowly turning one reads as light through a window.  The last
 layer is the grain: two or three percent of noise, which is what keeps two
-large soft gradients from banding on a wide screen."
+large soft gradients from banding on a wide screen.
+
+Every colour here is a step of this instance's own palette -- the seven
+families the stylesheet generates, five steps each.  Gold is not one of them:
+the warm hue the theme has is `floral-white', the cream the framework mixes its
+gradient inks from, so the warm wash is a light of that rather than the
+`naples-yellow' of the framework's general palette, which this instance's
+stylesheet does not carry at all."
   `((div (@ (aria-hidden "true")
             (class ,(mk-class '(pointer-events-none fixed inset-0 z-0
                                                     overflow-hidden))))
@@ -323,8 +339,8 @@ large soft gradients from banding on a wide screen."
                                               blur-3xl
                                               opacity-50
                                               hg-blob
-                                              bg-naples-yellow-500/50
-                                              dark:bg-naples-yellow-700/50)))
+                                              bg-floral-white-900/50
+                                              dark:bg-floral-white-900/25)))
                  (style "--hg-blob-duration: 64s; --hg-blob-x: -2rem; --hg-blob-y: 2.5rem; animation-delay: -38s")))
          (div (@ (class ,(mk-class '(lp-grain absolute inset-0))))))))
 
@@ -698,6 +714,13 @@ nothing about going anywhere."
            ;; The bar is the framework's frosted glass header: the same pane
            ;; the cards wear, tinted with the brand blue, pinned to the top,
            ;; and left square so the dropdown it holds can escape its edge.
+           ;;
+           ;; The tint is 90% rather than the 75% a card wears, because the bar
+           ;; is the one surface whose ink is the light end of the palette: at
+           ;; 75% over the page the composite is a mid blue and `text-stone-300'
+           ;; on it measured 3.5:1, which is under AA for the words a reader
+           ;; navigates by.  At 90% it is 4.9:1 and the frost still shows
+           ;; through.  See `bar-link' for the ink.
            (nav (glass-panel `(
 
                                ;; Left Section: Brand/Logo
@@ -812,7 +835,7 @@ nothing about going anywhere."
                              #:rounding '()
                              #:border '(border-b-2 border-stone-500/25
                                                    dark:border-onyx-100/25)
-                             #:tint '(bg-jeans-blue-500/75
+                             #:tint '(bg-jeans-blue-500/90
                                       dark:bg-jeans-blue-900/75)
                              #:shadow '(shadow-lg)
                              #:padding '(px-4 py-3 md:py-2)
@@ -1294,7 +1317,7 @@ function addSearchQueryParam(form) {
                                                       text-md)))
     (parameterize ((link-classes '(text-jeans-blue-500
                                    hover:text-jeans-blue-700
-                                   dark:text-jeans-blue:300
+                                   dark:text-jeans-blue-300
                                    dark:hover:text-jeans-blue-100
                                    hover:underline font-bold))
                    (italic-classes '(italic))
