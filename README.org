@@ -797,6 +797,16 @@ that describe them -- is committed under ~pub/~ and served by the instance, so a
 fresh clone needs no fetching to run. ~maak fetch-assets~ refreshes those files
 from their sources when you want them current.
 
+The utility stylesheet the pages link, ~pub/css/lucidplan.olive.min.css~, is
+generated rather than written: ~maak olive-css~ fetches the stylesheet the pinned
+Olive CSS release ships for LucidPlan, reads every class the views name (the
+quoted lists handed to ~mk-class~, and the SXML attributes beside them) and keeps
+only the rules those classes reach -- fourteen kilobytes instead of almost four
+megabytes.  Run it again when a view gains a class, and read the line that
+follows: it counts the names no stylesheet defines, and a class that asks for an
+opacity step the framework does not generate is not counted there but named, with
+the build failing until it is corrected.
+
 ** Configuring the instance
 :PROPERTIES:
 :CUSTOM_ID: configuring-the-instance
