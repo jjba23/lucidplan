@@ -26,6 +26,12 @@ maak migrate
 
 ----------------------------------
 
+* v1.19.0 (2026-12-03)
+
+** Changed
+
+- The stylesheet a page reads is generated rather than downloaded: `maak olive-css' fetches the stylesheet the pinned Olive CSS release (2.3.0) ships for LucidPlan, reads the classes `app' and `lib' name, and keeps only the rules they reach, so `pub/css/lucidplan.olive.min.css' is 14 KB instead of 3.8 MB -- and the file now comes from a release tag rather than from a branch.  The build names any class a view asks for that the framework does not have, and refuses to write a stylesheet while a class needs an opacity step Olive CSS does not generate.
+
 * v1.18.7 (2026-12-02)
 
 ** Changed
