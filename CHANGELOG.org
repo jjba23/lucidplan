@@ -26,6 +26,12 @@ maak migrate
 
 ----------------------------------
 
+* v1.20.1 (2026-12-04)
+
+** Changed
+
+- The page-view script keeps reporting in a browser that refuses storage: the session id falls back to one the page makes for itself, so a page view and its heartbeats are still sent.
+
 * v1.20.0 (2026-12-03)
 
 ** Changed
