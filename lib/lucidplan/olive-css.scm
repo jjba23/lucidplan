@@ -110,13 +110,13 @@ same reader serves both languages."
 (define (defines-class? sheet class)
   "True when SHEET selects on CLASS, in a rule or in a state of one.
 
-A stylesheet writes the name after a dot and then ends the selector, carries a
-state or a combinator after it, or lists another selector beside it, so the name
-is looked for at one of those boundaries: `.p-2{' and `.p-2,' are rules, while
-`.p-24' is a longer name that merely starts the same way.  The dot has to open a
-selector as well: a dot inside a declaration's value -- `scale:1.1 1' -- follows
-a colon or a digit, and a name looked for there is a name the sheet never
-selects."
+A stylesheet writes the name after a dot and then either opens the block of
+rules it selects or carries a state or a combinator before doing so, so the
+name is looked for at one of those boundaries: `.p-2' followed by a comma opens
+another selector, while `.p-24' is a longer name that merely starts the same
+way.  The dot has to open a selector as well: a dot inside a declaration's value
+-- `scale:1.1 1' -- follows a colon or a digit, and a name looked for there is a
+name the sheet never selects."
   (let loop
     ((from 0))
     (let ((at (string-contains sheet (string-append "." class) from)))
