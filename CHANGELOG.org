@@ -26,6 +26,12 @@ maak migrate
 
 ----------------------------------
 
+* v1.22.0 (2026-12-07)
+
+** Changed
+
+- A sign-in that cannot match is refused instead of crashing: the comparison read the salt of the row the address answered, and that row is nothing at all when nobody signed up with the address, so a typo in an address was answered with a 500 rather than with the page again. The same line in the API's token endpoint had the same hole, and both now go through `password-matches?` in `(lucidplan auth)`, which answers no match for a row, for no row, and for no password. The suite has a level it lacked: `maak test-integration` brings up a server of the checkout on port 50026 against a database migrated from the project's own migrations and seeded from `test/fixtures/integration.sql`, and specs under `test/veritas/integration/` ask it for the pages a reader and a crawler read -- the front page, a project's backlog and the ticket in it, the dashboard, the sitemap, the stylesheet, a path that answers nothing, a page behind a sign-in, and a sign-in that cannot match.  `maak test` runs them after the unit specs, so the CI job that calls it reads the pages too, and that is the level at which the Artanis upgrade's own regression -- a framework that answered every database read with a 500 -- would have been caught before a release rather than after one.  A spec that imports a module using a deployment's settings now reads `test/lucidplan/env.scm`, the same names with values that are nobody's, so a checkout runs the whole suite without an `env.scm` of its own and a token minted in a test is worth nothing outside it.
+
 * v1.21.0 (2026-12-07)
 
 ** Changed
