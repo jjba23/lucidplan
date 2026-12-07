@@ -1296,6 +1296,87 @@ on the page at all -- no request leaves the reader's browser:
 (define-public analytics-endpoint "")
 #+end_src
 
+** The server's log
+:PROPERTIES:
+:CUSTOM_ID: the-servers-log
+:END:
+
+Every line the server writes goes through one logging library,
+[[https://github.com/jjba23/scriba][Scriba]], and the framework's own lines are handed to it too: the access line
+of a response, a warning from the rate limiter, a websocket handshake and a
+failure after one. One event is one line, whatever used to be printed around
+it -- an access line that Artanis wrote as three blocks is now a single
+~GET /projects -> 200 text/xml~ with the client, the path, the status and the
+MIME type beside it -- and the format, the level and the destination are
+chosen by the environment rather than by the code.
+
+Each line carries the ids that let it be joined to the rest of the same
+request:
+
+- ~request-id~, one word per request. It is the ~x-request-id~ a reverse proxy
+  set, when there is one, and otherwise the id of the trace the request is
+  part of, so there is always something to grep for.
+- ~trace-id~ and ~span-id~, [[https://www.w3.org/TR/trace-context/][W3C Trace Context]]. A request that arrives with a
+  ~traceparent~ keeps that trace -- this process continues it under a span of
+  its own -- and a request that arrives without one starts a trace, so even an
+  instance nobody traces has one id per request. Nothing is sent anywhere with
+  it; it is there to be read, and to be handed on by an operator.
+- ~method~ and ~path~, read from the request being served rather than passed
+  down by each handler, so a line written deep in the storage layer names the
+  page that caused it.
+
+The variables are read when a line is written, so setting them in the
+~environment-variables~ of the Shepherd service (see above) is enough:
+
+| Variable                  | What it decides                                                        |
+|---------------------------+------------------------------------------------------------------------|
+| ~SCRIBA_LOGGER~           | ~console~ (the default), ~color-console~, ~json~, ~file~ or ~syslog~  |
+| ~SCRIBA_LOG_LEVEL~        | ~trace~, ~debug~, ~info~ (the default), ~success~, ~warning~, ~error~ or ~critical~; a line below it is never formatted |
+| ~SCRIBA_LOG_LAYOUT~       | the fields of a line, in order: ~level~, ~tags~, ~time~, ~name~, ~message~, ~context~ |
+| ~SCRIBA_OUT_PORT~         | ~stdout~ or ~stderr~, for the console backends                        |
+| ~SCRIBA_TIMESTAMP_FORMAT~ | a ~strftime~ pattern for the time field                               |
+| ~SCRIBA_CONTEXT_FILTER~   | keep only lines whose context matches, as ~key;value,key;value~       |
+| ~SCRIBA_TAG_FILTER~       | keep only lines carrying one of these tags                            |
+| ~SCRIBA_FILE_PATH~        | where ~SCRIBA_LOGGER=file~ writes                                      |
+| ~SCRIBA_FILE_MAX_SIZE~    | the size at which the file is rotated, in bytes, or ~off~              |
+| ~SCRIBA_FILE_MAX_BACKUPS~ | how many rotated files are kept                                       |
+
+A machine-readable stream for a log collector is one variable:
+
+#+begin_src sh
+SCRIBA_LOGGER=json maak production-server
+#+end_src
+
+Keeping only what a quiet deployment needs -- the refusals and the faults,
+without the access line of every successful request -- is two:
+
+#+begin_src sh
+SCRIBA_LOG_LEVEL=warning maak production-server
+#+end_src
+
+Scriba's levels are ahead-of-time: a line below ~SCRIBA_LOG_LEVEL~ is dropped
+when the logger is built rather than formatted and thrown away, which is why a
+deployment at ~warning~ pays nothing for the debug lines in the storage layer.
+Set it to ~debug~ to see them, each with a request to attach it to:
+
+#+begin_src sh
+SCRIBA_LOG_LEVEL=debug maak server
+#+end_src
+
+One line a request writes is not LucidPlan's and does not go through this: the
+framework prints its own ~[Client] METHOD PATH PORT~ note straight to its output
+port, before the route runs. It carries nothing the access line does not, so a
+log shipper can keep ~[INFO]~ lines and drop it; it is left in place rather than
+removed, because it belongs to Artanis and moves when the framework moves.
+
+Two arguments are worth knowing about before turning ~traceparent~ into
+something a client can send. The adapter adopts the header as it arrives, and
+a header is a value the client chooses: put LucidPlan behind a reverse proxy
+that sets ~traceparent~ (and ~x-request-id~) itself rather than letting a
+visitor write either. And the ids are identifiers, not secrets -- they are on
+every line by design, and the access line of a request and the lines it wrote
+carry the same one.
+
 ** Tests
 :PROPERTIES:
 :CUSTOM_ID: tests
