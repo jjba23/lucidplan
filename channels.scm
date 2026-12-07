@@ -6,6 +6,11 @@
 ;; Both pins move together: the packages of the collection are written against
 ;; the Guix revision named first, and guile-dokgen -- the generator `maak docs'
 ;; runs -- is the collection's rather than Guix's copy.
+;;
+;; The Guix revision is the one the channel builds itself against, so a checkout
+;; here is built by the same Guix the collection's checks are.  A package's
+;; version is the channel's: bumping one is a pin here, never an edit to
+;; `manifest.scm'.
 
 (list (channel
         (name 'guix)
@@ -20,7 +25,7 @@
         (name 'jointhefreeworld)
         (url "https://github.com/jjba23/guix-jointhefreeworld")
         (branch "trunk")
-        (commit "70e6935f3aeb6aeb0e9c5ee7672ff36466078af1")
+        (commit "e6561858723cbd1cf2ca7e602765d557c148af55")
         (introduction
          (make-channel-introduction
           "b0ac3f05075d7959860fc9e1db5871acddea3986"
