@@ -6,6 +6,7 @@
 (define-artanis-controller projects)
 
 (import (app views projects)
+        (lucidplan log)
         (artanis security nss)
         (artanis upload)
         (ice-9 string-fun)
@@ -299,12 +300,11 @@
                                                              (current-time))))
                    (redirect-to rc (back) #:status 302)))))
             (lambda (key . args)
-              ;; Said on the error port -- an upload that fails without a word
-              ;; is one nobody can fix -- and answered with the page the
-              ;; reader came from.
-              (format (current-error-port)
-                      "picture upload failed for project ~a: ~a ~a~%"
-                      (params rc "human-id") key args)
+              ;; Written to the log -- an upload that fails without a word is
+              ;; one nobody can fix -- and answered with the page the reader
+              ;; came from.
+              (log-error! "picture upload failed for project ~a: ~a ~a"
+                          (params rc "human-id") key args)
               (redirect-to rc (back "failed") #:status 302))))
         (bewaking-endpoint #:token-name 'x-bewaking-lucidplan
                            #:needed-permissions '(lucidplan:project-create)

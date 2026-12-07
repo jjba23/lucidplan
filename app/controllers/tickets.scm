@@ -6,6 +6,7 @@
 (define-artanis-controller tickets)
 
 (import (app views tickets)
+        (lucidplan log)
         (web uri)
         (ice-9 string-fun)
         (ice-9 iconv)
@@ -1412,16 +1413,15 @@ history entry that says somebody is better than one that fails to render."
                                          #:new-value filename)
                           (redirect-to rc (back) #:status 302))))))
             (lambda (key . args)
-              ;; Something the route did not expect.  It is said on the error
-              ;; port -- an upload that fails silently is an upload nobody can
-              ;; fix -- and answered with the page the reader came from, which
-              ;; is a response they can act on instead of one they wait on.
-              ;; A row that was written is not reported as a file that was
-              ;; not: the difference is the two writes, and only the second
-              ;; can fail on its own.
-              (format (current-error-port)
-                      "attachment upload failed for ticket ~a: ~a ~a~%"
-                      (params rc "human-id") key args)
+              ;; Something the route did not expect.  It is written to the log
+              ;; -- an upload that fails silently is an upload nobody can fix --
+              ;; and answered with the page the reader came from, which is a
+              ;; response they can act on instead of one they wait on.  A row
+              ;; that was written is not reported as a file that was not: the
+              ;; difference is the two writes, and only the second can fail on
+              ;; its own.
+              (log-error! "attachment upload failed for ticket ~a: ~a ~a"
+                          (params rc "human-id") key args)
               (redirect-to rc (if stored?
                                   (back) (back "failed"))
                            #:status 302))))

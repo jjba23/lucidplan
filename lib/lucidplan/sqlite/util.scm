@@ -22,8 +22,7 @@
   #:use-module (rnrs bytevectors)
   #:use-module (ice-9 textual-ports)
   #:use-module (artanis db)
-  #:use-module (scriba scriba)
-  #:use-module (scriba auto)
+  #:use-module (lucidplan log)
   #:use-module (kracht prelude)
   #:re-export (symbol->sql-column sql-column->symbol
                                   symbols->sql-columns-list
@@ -132,22 +131,19 @@ a mismatch is reported rather than silently mis-compiled."
   (if (sql-query? query)
       (sql-query->literal query) query))
 
-(define s
-  (scriba-auto-logger))
-
 (define (db-read conn)
   (lambda (name query)
     (let* ((sql (query->sql query))
            (rows (map sql-row->scheme-alist
                       (DB-get-all-rows (DB-query conn sql)))))
-      (log-debug s "~a query:\n\t~a\n" name sql)
-      (log-debug s "~a rows: ~a\n" name
-                 (length rows)) rows)))
+      (log-debug! "~a query: ~a" name sql)
+      (log-debug! "~a rows: ~a" name (length rows))
+      rows)))
 
 (define (db-write conn)
   (lambda (name query)
     (let ((sql (query->sql query)))
-      (log-debug s "~a query:\n\t~a\n" name sql)
+      (log-debug! "~a query: ~a" name sql)
       (DB-query conn sql))))
 
 ;;; ===== Bytes a row can carry =====

@@ -5,12 +5,39 @@
 ;; SPDX-License-Identifier: MIT
 ;; Copyright © Josep Bigorra <jjbigorra@gmail.com>
 
+;; The library is on the load path before the first `use-modules', so a module
+;; of this project -- `(lucidplan log)' among them -- can be imported here.
+(add-to-load-path (string-append (current-toplevel) "/lib"))
+
 (use-modules (artanis artanis)
              ;; Put modules you want to be imported here
              ;; only for this file, not controllers/views
              (ice-9 i18n)
+             (artanis logger)
+             (lucidplan log)
              (artanis utils))
 ;; Put whatever you want to be called before server initilization here
+
+;; Every line this process writes -- the application's and the framework's --
+;; goes through Scriba, and every line about a request carries that request's
+;; id and its trace.  The framework's own events are handed to the same seam
+;; rather than printed by Artanis: one line per event, at the severity its
+;; status deserves, with the request's method, path, status, client and the
+;; request's own id as context.  `(lucidplan log)' builds that adapter, adopts
+;; the W3C `traceparent' a request arrives with, and opens a trace for a request
+;; that carries none, so one id names a request in the access line and in every
+;; line the request wrote.  It follows Scriba's own seam, so the SCRIBA_*
+;; variables the process was started with (SCRIBA_LOGGER, SCRIBA_LOG_LEVEL,
+;; SCRIBA_OUT_PORT) decide how and where, as they do for the lines LucidPlan
+;; writes; see "The server's log" in the manual.
+(current-logger (server-logger))
+
+;; The request is noted on the thread that will serve it, before the route is
+;; dispatched: that is what lets a line written anywhere in a handler name the
+;; request and its trace without the handler passing anything down, and what
+;; makes the access line written at the end of the request name the same ids.
+;; It has to be registered before the server starts.
+(run-after-request! serve-request!)
 
 ;; The static-file rule answers any request whose path ends in one of these
 ;; extensions from "pub" before any route is consulted, so "xml" is left out:
@@ -21,7 +48,6 @@
 ;; `pub/css/fonts.css' and `maak fetch-assets'): they are answered from "pub"
 ;; like any other file.
 (init-server #:statics '(png gif jpg jpeg ico html js json csv css woff woff2 ttf))
-(add-to-load-path (string-append (current-toplevel) "/lib"))
 ;; Put whatever you want to be called before server running here
 
 ;; A font is served with the type the framework knows for its extension, and
@@ -43,9 +69,7 @@
                   (woff2 . font/woff2)
                   (ttf . font/ttf)))))
   (lambda (key . args)
-    (display (format #f
-                     "could not teach artanis the font types: ~a: ~a~%"
-                     key args))))
+    (log-warning! "could not teach artanis the font types: ~a: ~a" key args)))
 
 ;; Specify the directory where the MO file is located
 (bindtextdomain "translate" "./sys/i18n/locale")
@@ -57,7 +81,7 @@
 
 (catch #t
   (lambda()
-    (display "\nloading env.scm\n")
+    (log-debug! "loading env.scm")
     (load "env.scm"))
   (lambda(key . args)
-    (display (format #f "error loading env.scm: ~a: ~a" key args))))
+    (log-warning! "error loading env.scm: ~a: ~a" key args)))

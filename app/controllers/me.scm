@@ -6,6 +6,7 @@
 (define-artanis-controller me)
 
 (import (lucidplan html)
+        (lucidplan log)
         (lucidplan config)
         (lucidplan mail)
         (web uri)
@@ -51,9 +52,8 @@
                                                                  rc
                                                                  "x-bewaking-lucidplan")))))
                 (lambda (key . args)
-                  (display (format #f
-                            "error getting user details-me page: ~a: ~a" key
-                            args))
+                  (log-error! "could not read the details of the user for /me: ~a: ~a"
+                              key args)
                   (redirect-to rc
                                (string->uri (format #f "~a/login"
                                                     (current-myhost)))
