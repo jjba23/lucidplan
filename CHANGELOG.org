@@ -26,6 +26,18 @@ maak migrate
 
 ----------------------------------
 
+* v1.23.0 (2026-12-07)
+
+** Changed
+
+- LucidPlan is built from the `jointhefreeworld' channel now rather than from eight package definitions of its own: `manifest.scm` no longer restates guile-hygguile, guile-kracht, guile-bewaking, guile-scriba, guile-veritas, guile-orgwebalchemy, guile-olive-css and mutastructura, and a version bump is a pin in `channels.scm` rather than an edit there.  What the tree is built against moves with that pin -- kracht 0.3.0 to 0.4.9, scriba 0.4.5 to 1.2.1, veritas 1.6.0 to 1.6.8, bewaking 0.4.7 to 1.0.2, hygguile 2.5.0 to 2.10.2, orgwebalchemy 1.0.9 to 1.3.14, olive-css 2.3.0 to 2.3.1 and mutastructura 0.8.0 to 0.9.25 -- and guile-dokgen is the channel's too.  GNU Artanis stays a pin of this file, at upstream's master, because no channel carries it.
+    
+    The newer Scriba is what the log is built on.  `(lucidplan log)` is now the one place the project names logging, and it carries three things a line needs to be worth keeping: one id per request, which is the `x-request-id` a proxy set or else the trace id this process opened; one W3C trace per request, adopted from the `traceparent` a request arrives with and opened when it arrives without one, so the access line and every line the request wrote name the same trace and span; and one line per event, so a message that spans several is folded before it is written.  `ENTRY` installs the adapter and registers the reader of the request, which is what makes the framework's own events take part: an access line is one line at the severity its status deserves -- a 4xx is a warning, a 5xx an error -- instead of the three-block note it was.  The storage layer's diagnostics and the three routes that printed a failure to the error port go through the same seam at the level they deserve, so a failed upload is an ERROR with the request attached rather than text on a port.
+    
+    Format, level and destination are not code: they are the `SCRIBA_*` variables the process is started with, read when a line is written, so a deployment can move a running server to another level from its SIGHUP handler.  `SCRIBA_LOGGER=json` gives a log collector a machine-readable stream; `SCRIBA_LOG_LEVEL=warning` keeps the refusals and the faults without the access line of every successful request.  The manual has the table and the invocation for each, under "The server's log".
+    
+    `maak docs` runs again: one docstring spelled a CSS rule's opening brace in prose, which dokgen's Texinfo reader took for the start of a command argument, and the reference it writes had been failing on it since the sentence was written.  The docs are not part of the release gate, which is why nothing had read that module since.
+
 * v1.22.1 (2026-12-07)
 
 ** Changed
