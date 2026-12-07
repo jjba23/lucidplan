@@ -7,11 +7,13 @@
   #:use-module (web uri)
   #:use-module (artanis artanis)
   #:use-module (artanis route)
+  #:use-module (artanis security nss)
   #:use-module (bewaking bewaking)
   #:use-module (lucidplan env)
   #:export (back-to-login unauthorized-api-message
                           bewaking-endpoint
                           bewaking-api-endpoint
+                          password-matches?
                           session-has-permission?
                           session-permissions
                           session-owner-id))
@@ -147,6 +149,22 @@ error."
 (define (unauthorized-api-message rc)
   (response-emit '((error . "You must be authenticated to use this API endpoint"))
                  #:status 401))
+
+(define (password-matches? password user)
+  "Answer @code{#t} when @var{password} is the one @var{user}'s row was
+written with.
+
+A row keeps a salt and the SHA-256 of the password with that salt, so
+signing in is a comparison and not a lookup.  @var{user} is the row the
+address answered -- @code{#f} when nobody signed up with it -- and a
+request that carried no password has none to compare, so both answer
+@code{#f} rather than raise where they are read: an address that exists
+and one that does not are refused the same way, which is also all a
+reader is told."
+  (and (string? password)
+       user
+       (equal? (string->sha-256 (string-append password (assq-ref user 'salt)))
+               (assq-ref user 'password))))
 
 (define (back-to-login rc)
   (redirect-to rc

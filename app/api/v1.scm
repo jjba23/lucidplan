@@ -81,11 +81,7 @@
                                   #:get-owner-details get-owner-details)))
 
           (cond
-            ((equal? (string->sha-256 (string-append password
-                                                     (assoc-ref u
-                                                                'salt)))
-                     (assoc-ref u
-                                'password))
+            ((password-matches? password u)
              (response-emit ""
                             #:status 204
                             #:headers `((x-bewaking-lucidplan unquote t))))

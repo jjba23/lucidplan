@@ -1,5 +1,6 @@
 tmp/cache/route.cache
 lucidplan.db*
+lucidplan-test.db*
 reports/
 tmp/*
 var/
@@ -8,6 +9,10 @@ var/
 *.po~
 en-GB.html
 env.scm
+# ... except the dummy one the test suite runs with, which is part of the
+# source rather than a deployment's secrets: it is `(lucidplan env)' on the
+# load path `maak test' uses (-L ./test).
+!test/lucidplan/env.scm
 .nrepl-port
 README.html
 

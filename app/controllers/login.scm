@@ -78,11 +78,7 @@
                                   #:get-owner-details get-owner-details)))
 
           (cond
-            ((equal? (string->sha-256 (string-append password
-                                                     (assq-ref u
-                                                               'salt)))
-                     (assq-ref u
-                               'password))
+            ((password-matches? password u)
              (begin
                (:cookies-set! rc
                               'x-bewaking-lucidplan "x-bewaking-lucidplan" t)
