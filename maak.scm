@@ -10,8 +10,8 @@
             i18n-init-nl i18n-merge i18n-merge* i18n-new-template 
             i18n-sources i18n-update-template import-production-database 
             import-production-env init-db js kill-server local-login migrate 
-            olive-css production-server repl server slurp test version 
-            version-check sync-version release)
+            olive-css production-server repl server slurp test 
+            test-integration version version-check sync-version release)
   #:declarative? #t
   #:use-module (maak maak)
   #:use-module ((ice-9 rdelim) #:select (read-line))
@@ -63,6 +63,29 @@
 
 (define db-migrations-dir
   "./resources/migrations/sqlite")
+
+;; The server `maak test-integration' reads.  It is a server of its own: a port
+;; beside the development one, a database of its own rather than the file a
+;; developer keeps their work in, and the rows the specs expect already in it.
+;; The configuration is written from `conf/artanis.conf' into `tmp/' by the
+;; task, so a setting added to the real configuration reaches the suite.
+(define integration-port
+  50026)
+
+(define integration-db-name
+  "lucidplan-test")
+
+(define integration-db
+  (~ "~a.db" integration-db-name))
+
+(define integration-conf
+  "tmp/test.conf")
+
+;; The rows the integration suite reads.  A page that lists nothing proves
+;; nothing, so the fixture writes one project with one ticket in it after the
+;; migrations have made the schema.
+(define integration-fixture
+  "test/fixtures/integration.sql")
 
 ;; The main copyright holders of the project.
 (define copyright-holders
@@ -401,10 +424,16 @@ from the modules' commentaries by `maak docs'."
   "Run the test suite with veritas.
 
 The tests live under `test/veritas/': `unit/' for the ones that run on every
-change, and `benchmark/' for the ones that measure rather than assert, which
-veritas keeps apart because they answer a different question and take a
-different amount of time.  The application's own directories are on the load
-path, so a test names the module it tests the way the application does."
+change, `integration/' for the ones that read a server, and `benchmark/' for
+those that measure rather than assert, which veritas keeps apart because they
+answer a different question and take a different amount of time.  The
+application's own directories are on the load path, so a test names the module
+it tests the way the application does.
+
+This runs the unit specs and then the integration suite, which is what a change
+has to pass.  An integration reading is the only one that sees the route, the
+request pipeline and the database pool together, so it is the one that catches
+a framework that answers differently than it did yesterday."
   ;; The two settings the run is described by are handed to the run with
   ;; `#:env' rather than written in front of `guile': what follows the `--' of a
   ;; guix shell is exec'd, not read by a shell, so an assignment written there is
@@ -414,7 +443,131 @@ path, so a test names the module it tests the way the application does."
   (time-machine-manifest-shell
    (list "guile" "--fresh-auto-compile" "-L" "." "-L" "lib" "-L" "test"
          "-c" "'(begin (setlocale LC_ALL \"C.UTF-8\") (use-modules (veritas runner)) (run-tests))'")
-   #:env '("VERITAS_TEST_TYPE=unit" "VERITAS_RUN_BENCHMARKS=true")))
+   #:env '("VERITAS_TEST_TYPE=unit" "VERITAS_RUN_BENCHMARKS=true"))
+  (test-integration))
+
+;; ---- The server the integration suite reads -------------------------------
+
+(define (integration-conf!)
+  "Write the configuration the integration server runs with.
+
+It is the application's `conf/artanis.conf' with three settings moved: the
+database is a file of the run's rather than the one a developer keeps their work
+in, and the host name and port are the ones this server answers on.  The copy is
+written rather than kept in the tree so that a setting added to the real
+configuration reaches the suite without a second file to remember."
+  (let* ((conf (read-file "conf/artanis.conf"))
+         (rewritten (string-replace-substring
+                     (string-replace-substring
+                      (string-replace-substring
+                       conf
+                       "db.name = lucidplan"
+                       (~ "db.name = ~a" integration-db-name))
+                      "host.port = 50025"
+                      (~ "host.port = ~a" integration-port))
+                     "host.name = localhost:50025"
+                     (~ "host.name = localhost:~a" integration-port))))
+    (mkdir-p "tmp")
+    (write-file integration-conf rewritten)))
+
+(define (integration-database!)
+  "Make the database the integration server reads.
+
+A fresh one every run, so a reading never depends on what a previous run left
+behind: the schema is what the migrations make of an empty file, and the fixture
+is written into that.  WAL is set here as `init-db' sets it, because the pool
+the server opens needs it."
+  (for-each (lambda (suffix)
+              (delete-file-recursively (~ "~a~a" integration-db suffix)))
+            '("" "-shm" "-wal"))
+  ;; The pragma is one argument, quoted so the shell keeps the semicolon in it.
+  (time-machine-manifest-shell (list "sqlite3" integration-db
+                                     "'PRAGMA journal_mode=WAL;'"))
+  (time-machine-manifest-shell (list "mutastructura"
+                                     "--database" db-engine
+                                     "--connection" integration-db
+                                     "--migrations" db-migrations-dir))
+  (time-machine-manifest-shell (list "sqlite3" integration-db
+                                     (shell-quote (~ ".read ~a"
+                                                     integration-fixture)))))
+
+(define (integration-port-answers?)
+  "Answer #t when something is listening on the integration port.
+
+`fuser' prints the pids that hold the port on its standard output, and exits
+non-zero when there are none, which is the answer this reading is made of
+rather than a failure of the task."
+  (not (string-null?
+        (string-trim-both
+         (capture (~ "fuser ~a/tcp 2>/dev/null" integration-port)
+                  #:allow-failure? #t)))))
+
+(define (wait-for-integration-server! server)
+  "Wait until SERVER answers on its port, or stop the task saying why it does not.
+
+A server that has stopped is reported as such rather than waited out: its output
+has already gone to the terminal, so what a reader needs is the reason the task
+gave up, not a minute of silence first."
+  (let loop ((seconds 120))
+    (cond
+      ((integration-port-answers?) #t)
+      ((and (job? server) (job-done? server))
+       (task-error "test-integration: the server stopped before it answered on port ~a"
+                   #:args (list integration-port)
+                   #:hint "Its output is above; `maak server' reproduces it against the development database."))
+      ((zero? seconds)
+       (task-error "test-integration: the server did not answer on port ~a"
+                   #:args (list integration-port)
+                   #:hint "Something else may hold the port; `fuser -k 50026/tcp' frees it."))
+      (else
+       (run (list "sleep" "1"))
+       (loop (- seconds 1))))))
+
+(define (stop-integration-server!)
+  "Stop whatever answers on the integration port, and let it go."
+  (run (list "fuser" "-k" (~ "~a/tcp" integration-port)) #:allow-failure? #t)
+  (run (list "sleep" "1")))
+
+(define (integration-suite)
+  "Run the integration specs against the server the task started."
+  (time-machine-manifest-shell
+   (list "guile" "--fresh-auto-compile" "-L" "." "-L" "lib" "-L" "test"
+         "-c" "'(begin (setlocale LC_ALL \"C.UTF-8\") (use-modules (veritas runner)) (run-tests))'")
+   #:env (list "VERITAS_TEST_TYPE=integration"
+               (~ "LUCIDPLAN_TEST_URL=http://127.0.0.1:~a" integration-port))))
+
+(define (test-integration)
+  "Run the integration suite against a server of this checkout.
+
+The specs are the ones under `test/veritas/integration/': they ask addresses
+rather than call procedures, so the server has to exist for them to read.  This
+task makes it: a database migrated from the project's own migrations with the
+fixture in it, and `art work' on a port of its own, against the configuration
+`integration-conf!' writes.
+
+The server is stopped whatever the suite said -- a failing reading is the one
+worth running again, and a port left listening makes that run fail for a reason
+that has nothing to do with the change."
+  (integration-conf!)
+  (integration-database!)
+  (run (list "fuser" "-k" (~ "~a/tcp" integration-port)) #:allow-failure? #t)
+  (cond
+    ((dry-run?)
+     ;; A dry run prints the plan: the server it would start, and the suite it
+     ;; would read against it.  There is no process to wait for and none to
+     ;; stop, so the two commands are named rather than made.
+     (run (list "art" "work" "-c" integration-conf))
+     (integration-suite))
+    (else
+     (let ((server (time-machine-manifest-shell
+                    (list "art" "work" "-c" integration-conf)
+                    #:async? #t)))
+       (dynamic-wind
+         (lambda () #t)
+         (lambda ()
+           (wait-for-integration-server! server)
+           (integration-suite))
+         (lambda () (stop-integration-server!)))))))
 
 (define (hot-reload)
   "Hot-reloading developer's setup."

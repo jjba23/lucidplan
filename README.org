@@ -1308,9 +1308,10 @@ maak test
 #+end_src
 
 They live under ~test/veritas/~: ~unit/~ for the tests that run on every change,
-and ~benchmark/~ for those that measure rather than assert. A test is a module
-like any other and is loaded with the application's own directories on the path,
-so it can ~use-modules~ what it tests. Every push to the trunk branch runs the
+~integration/~ for the ones that read a running server, and ~benchmark/~ for those
+that measure rather than assert. A test is a module like any other and is loaded
+with the application's own directories on the path, so it can ~use-modules~ what
+it tests. Every push to the trunk branch runs the
 suite on [[https://codeberg.org/jjba23/byggsteg][byggsteg]] before anything is deployed: =GitHub Actions= is asked for that
 job by [[./.github/workflows/ci.yml][.github/workflows/ci.yml]], which calls
 [[https://github.com/jjba23/byggsteg-github][byggsteg-github]]'s reusable workflow
@@ -1318,6 +1319,25 @@ rather than carrying the steps in this repository. The job is the same three
 tasks as it has always been -- ~maak-test~, ~pull-and-restart~ and
 ~maak-deploy~ -- run by the daemon that file names, and the build goes green or
 red according to what the deployment said it did.
+
+~maak test~ runs the unit specs and then the integration suite, which is the
+whole of what a change has to pass. An integration spec does not call the
+application, it asks it: ~maak test-integration~ brings up a server of this
+checkout on port 50026, against a database it migrates from the project's own
+migrations and seeds from ~test/fixtures/integration.sql~, and the specs read the
+addresses a reader and a crawler read -- the front page, a project's backlog, the
+sitemap, the stylesheet, a path that answers nothing, a page behind a sign-in.
+That is the only level at which the route, the request pipeline, the database
+pool and the writer are seen together, so it is the one that notices when a
+framework upgrade changes what a page answers. The task stops the server whatever
+the suite said, and ~LUCIDPLAN_TEST_URL~ points a spec run at a server of your
+own.
+
+A spec that imports a module using a deployment's settings -- ~(lucidplan auth)~,
+~(lucidplan mail)~, the controllers -- reads ~test/lucidplan/env.scm~: the same
+names as a deployment's ~env.scm~, with values that are obviously nobody's, on the
+load path because ~./test~ is. A checkout therefore runs the suite without an
+~env.scm~ of its own, and a token minted in a test is worth nothing outside it.
 
 ** Translations
 :PROPERTIES:
