@@ -774,10 +774,7 @@ history entry that says somebody is better than one that fails to render."
             (if upd-r
                 (:mime rc
                        '(("result" . "success")))
-                (http-status-register! 500
-                                       (lambda ()
-                                         (:mime rc
-                                                '(("error" . "Failed to update priorities"))))))))
+                (refuse-json 500 "Failed to update priorities"))))
         (bewaking-endpoint #:token-name 'x-bewaking-lucidplan
                            #:needed-permissions '(lucidplan:ticket-create)
                            #:rc rc
