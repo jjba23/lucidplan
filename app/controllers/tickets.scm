@@ -53,8 +53,8 @@
         (hygguile hygguile))
 
 ;; A refused change is answered as JSON, with the status that says which kind
-;; of refusal it was.  (`http-status' cannot do this: it *registers* the
-;; handler a status is rendered with, so calling it here would make the
+;; of refusal it was.  (`http-status-register!' cannot do this: it *registers*
+;; the handler a status is rendered with, so calling it here would make the
 ;; handler's own return value a procedure -- and the response would be a 500
 ;; about an invalid body.)
 (define (refuse-json status message)
@@ -774,10 +774,10 @@ history entry that says somebody is better than one that fails to render."
             (if upd-r
                 (:mime rc
                        '(("result" . "success")))
-                (http-status 500
-                             (lambda ()
-                               (:mime rc
-                                      '(("error" . "Failed to update priorities"))))))))
+                (http-status-register! 500
+                                       (lambda ()
+                                         (:mime rc
+                                                '(("error" . "Failed to update priorities"))))))))
         (bewaking-endpoint #:token-name 'x-bewaking-lucidplan
                            #:needed-permissions '(lucidplan:ticket-create)
                            #:rc rc

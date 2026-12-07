@@ -768,6 +768,15 @@ and deployed with [[https://guix.gnu.org/][GNU Guix]]. Guix is the easy way in: 
 ~manifest.scm~ that pins every dependency, including the Scheme libraries
 LucidPlan is built on ([[https://codeberg.org/jjba23/hygguile][hygguile]], [[https://codeberg.org/jjba23/kracht][kracht]], [[https://codeberg.org/jjba23/scriba][scriba]], [[https://codeberg.org/jjba23/bewaking][bewaking]] and [[https://codeberg.org/jjba23/orgwebalchemy][orgwebalchemy]]).
 
+GNU Artanis is pinned there too, at the tip of upstream's own master rather than
+at the 1.3.0 release Guix carries: the pages a refusal is read on are registered
+with a procedure master renamed, and the framework is where a bug in the pages
+is fixed first. The pin is a package definition of the same file, with the
+patches that the older guile-dbi in Guix needs spelled out beside it, so moving
+to a newer master is a commit that bumps one commit and one hash. The database
+keeps its name and its place through all of it: it is still ~lucidplan.db~
+beside the ~ENTRY~ the server runs from.
+
 Make sure you have the [[https://guix.gnu.org/][Guix]] package manager, whether as a standalone distro
 (Guix System) or on top of any other GNU/Linux distribution.
 

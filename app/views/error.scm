@@ -199,7 +199,7 @@ A refusal a proxy in front of LucidPlan writes itself -- a 502 while the
 service restarts, say -- is the proxy's page to write, since it never reaches
 this process at all."
   (for-each (lambda (status)
-              (http-status status
-                           (lambda ()
-                             (error-page-html status))))
+              (http-status-register! status
+                                     (lambda ()
+                                       (error-page-html status))))
             '(400 401 404 408 500)))
