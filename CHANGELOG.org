@@ -26,6 +26,12 @@ maak migrate
 
 ----------------------------------
 
+* v1.21.0 (2026-12-07)
+
+** Changed
+
+- LucidPlan runs on the tip of GNU Artanis' master rather than on the 1.3.0 release Guix carries, pinned in `manifest.scm` the way byggsteg pins it, so a newer master is a commit that bumps one commit and one hash.  Master renamed the procedure a refusal is registered with, so the pages a reader meets on a 400, 401, 404, 408 or 500 are registered with `http-status-register!` now, and a new spec reads them the way the framework does -- which is what caught the rename.  Master also behaves differently from the release in four places the Guile libraries in Guix do not meet it: it opens a sqlite database at `prv/<name>.sqlite3` rather than `<name>.db` beside the entry, it ends a result set with a status string only guile-dbi 3.1 says, it expects a connection reset that same 3.1 provides, and it autoloads two guile-dbi 3.1 names.  Each is patched in the pin rather than worked around in the application, so the database keeps its name and its place -- `lucidplan.db`, the file `maak migrate` fills -- every read still answers, and a pooled connection keeps the PRAGMAs the pool set on it.  A ticket reorder that could not be written is answered with the JSON refusal it always meant to send, rather than with a status page registered from inside the request.
+
 * v1.20.1 (2026-12-04)
 
 ** Changed
