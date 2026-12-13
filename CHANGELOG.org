@@ -26,6 +26,14 @@ maak migrate
 
 ----------------------------------
 
+* v1.24.1 (2026-12-13)
+
+** Changed
+
+- The front page's welcome pane is round again.  It arrived square: a pane of glass rounds itself with the step its own title bar and status strip round their corners to -- 1.28rem, the framework's `rounded-3xl` -- but the pane was taking that rounding from the component's default, and the stylesheet a page reads is pruned to the classes this repository quotes.  `rounded-3xl` was quoted nowhere, so the pruned file had no rule for it and the front page showed a rounded gradient painted inside a square card, with rounded chrome sitting on top of it.  The view names the step now, so the class reaches the sheet again (`maak olive-css` regenerated it), and the pane, its bar and its strip follow one curve.
+  
+  The stylesheet suite reads for the class, because the failure was silent: a sheet missing a class a page is painted with is a page that renders wrong and passes every other reading.  The same absence is still there on the other panes this repository builds -- the sign-in page, the error page, the about page and the tickets page's cards each take their rounding from the same default -- and each is the same one-line change when its turn comes.
+
 * v1.24.0 (2026-12-13)
 
 ** Changed
