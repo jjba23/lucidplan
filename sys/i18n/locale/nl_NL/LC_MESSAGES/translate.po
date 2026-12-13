@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lucidplan\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 22:08+0100\n"
+"POT-Creation-Date: 2026-12-13 22:10+0100\n"
 "PO-Revision-Date: 2026-10-12 20:00+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -34,7 +34,24 @@ msgstr ""
 msgid "if that account exists, a reset link is on its way to its email address"
 msgstr ""
 
+#: app/controllers/me.scm:73
+msgid "that is not your current password, so nothing was changed"
+msgstr ""
+
+#: app/controllers/me.scm:75 app/controllers/me.scm:152
+#: app/controllers/me.scm:164 app/controllers/me.scm:274
+msgid "the two passwords did not match, please try again"
+msgstr ""
+
+#: app/controllers/me.scm:78 app/controllers/me.scm:159
+#: app/controllers/me.scm:171 app/controllers/me.scm:281
+msgid ""
+"that password was too weak, aim for a longer passphrase mixing words, case, "
+"digits and symbols"
+msgstr ""
+
 #: app/controllers/me.scm:80 app/controllers/me.scm:92
+#: app/controllers/me.scm:197
 msgid "the account was created and an invite is on its way"
 msgstr ""
 
@@ -43,10 +60,12 @@ msgid "the invite was sent again"
 msgstr ""
 
 #: app/controllers/me.scm:84 app/controllers/me.scm:96
+#: app/controllers/me.scm:201
 msgid "the account was updated"
 msgstr ""
 
 #: app/controllers/me.scm:86 app/controllers/me.scm:98
+#: app/controllers/me.scm:203
 msgid "the account was deleted"
 msgstr ""
 
@@ -56,62 +75,81 @@ msgid ""
 "sending it again"
 msgstr ""
 
-#: app/controllers/me.scm:152 app/controllers/me.scm:164
-msgid "the two passwords did not match, please try again"
+#: app/controllers/me.scm:186
+msgid ""
+"that is your own account: another operator has to close it, so nobody locks "
+"themselves out"
 msgstr ""
 
-#: app/controllers/me.scm:159 app/controllers/me.scm:171
+#: app/controllers/me.scm:189
 msgid ""
-"that password was too weak, aim for a longer passphrase mixing words, case, "
-"digits and symbols"
+"an account that may not change permissions cannot take that away from "
+"itself, so nothing was saved"
+msgstr ""
+
+#: app/controllers/me.scm:191
+msgid "there is no account with that id, so nothing was opened"
+msgstr ""
+
+#: app/controllers/me.scm:199
+#, fuzzy
+msgid "the link was sent again"
+msgstr "het ticket is ongewijzigd gelaten"
+
+#: app/controllers/me.scm:206
+msgid ""
+"the account was saved, but the email could not be delivered; try sending it "
+"again"
 msgstr ""
 
 #: app/controllers/me.scm:334 app/controllers/me.scm:346
+#: app/controllers/me.scm:454
 msgid "a username and an email are both needed to create an account"
 msgstr ""
 
 #: app/controllers/me.scm:337 app/controllers/me.scm:349
+#: app/controllers/me.scm:457
 msgid "an account with that email already exists"
 msgstr ""
 
-#: app/controllers/poker.scm:547
+#: app/controllers/poker.scm:543 app/controllers/poker.scm:547
 msgid ""
 "nothing was written: the room agreed on no single card, so there is no "
 "number to put on a ticket"
 msgstr ""
 
-#: app/controllers/poker.scm:550
+#: app/controllers/poker.scm:546 app/controllers/poker.scm:550
 msgid ""
 "nothing was written: the cards are still face down, and a number nobody has "
 "seen is not an answer"
 msgstr ""
 
-#: app/controllers/poker.scm:553
+#: app/controllers/poker.scm:549 app/controllers/poker.scm:553
 msgid "nothing was written: that project has no ticket with that number"
 msgstr ""
 
-#: app/controllers/poker.scm:555
+#: app/controllers/poker.scm:551 app/controllers/poker.scm:555
 msgid "nothing was written: this table is closed"
 msgstr ""
 
-#: app/controllers/poker.scm:556
+#: app/controllers/poker.scm:552 app/controllers/poker.scm:556
 msgid "nothing was written"
 msgstr ""
 
 #: app/views/about.scm:42 app/views/about.scm:54 app/views/error.scm:98
 #: app/views/error.scm:107 app/views/error.scm:110 app/views/index.scm:75
 #: app/views/index.scm:153 app/views/index.scm:157 app/views/index.scm:307
-#: app/views/index.scm:347
+#: app/views/index.scm:347 app/views/index.scm:351
 msgid "browse projects"
 msgstr "projecten bekijken"
 
 #: app/views/about.scm:43 app/views/about.scm:55 lib/lucidplan/html.scm:74
-#: lib/lucidplan/html.scm:76
+#: lib/lucidplan/html.scm:76 lib/lucidplan/html.scm:77
 msgid "source code"
 msgstr ""
 
 #: app/views/about.scm:46 app/views/about.scm:58 lib/lucidplan/html.scm:77
-#: lib/lucidplan/html.scm:79
+#: lib/lucidplan/html.scm:79 lib/lucidplan/html.scm:80
 msgid "manual"
 msgstr ""
 
@@ -124,9 +162,10 @@ msgid "write to us at"
 msgstr ""
 
 #: app/views/about.scm:74 app/views/about.scm:83 app/views/about.scm:89
-#: app/views/index.scm:314 app/views/index.scm:358 lib/lucidplan/html.scm:71
-#: lib/lucidplan/html.scm:73 lib/lucidplan/html.scm:526
-#: lib/lucidplan/html.scm:738
+#: app/views/index.scm:314 app/views/index.scm:358 app/views/index.scm:362
+#: lib/lucidplan/html.scm:71 lib/lucidplan/html.scm:73
+#: lib/lucidplan/html.scm:74 lib/lucidplan/html.scm:526
+#: lib/lucidplan/html.scm:738 lib/lucidplan/html.scm:813
 msgid "about"
 msgstr ""
 
@@ -169,15 +208,17 @@ msgid "no tickets in this epic yet"
 msgstr ""
 
 #: app/views/epics.scm:222 app/views/me.scm:182 app/views/me.scm:186
-#: app/views/me.scm:194 app/views/me.scm:390 app/views/me.scm:478
-#: app/views/me.scm:490 app/views/projects.scm:90 app/views/tickets.scm:692
+#: app/views/me.scm:194 app/views/me.scm:272 app/views/me.scm:390
+#: app/views/me.scm:478 app/views/me.scm:490 app/views/me.scm:566
+#: app/views/projects.scm:90 app/views/tickets.scm:692
 msgid "edit"
 msgstr "bewerken"
 
 #: app/views/epics.scm:235 app/views/me.scm:167 app/views/me.scm:171
-#: app/views/me.scm:179 app/views/projects.scm:104 app/views/projects.scm:115
-#: app/views/scrum.scm:445 app/views/scrum.scm:797 app/views/tickets.scm:382
-#: app/views/tickets.scm:485 app/views/tickets.scm:707
+#: app/views/me.scm:179 app/views/me.scm:291 app/views/projects.scm:104
+#: app/views/projects.scm:115 app/views/scrum.scm:445 app/views/scrum.scm:797
+#: app/views/tickets.scm:382 app/views/tickets.scm:485
+#: app/views/tickets.scm:707
 msgid "delete"
 msgstr "verwijderen"
 
@@ -241,6 +282,7 @@ msgstr "Welkom bij LucidPlan"
 
 #: app/views/index.scm:43 app/views/index.scm:129 app/views/index.scm:136
 #: lib/lucidplan/html.scm:63 lib/lucidplan/html.scm:65
+#: lib/lucidplan/html.scm:66
 msgid "free and open project management for everyone"
 msgstr "vrij en open projectbeheer voor iedereen"
 
@@ -261,14 +303,14 @@ msgstr ""
 "zijn, dus LucidPlan houdt je werkwijze eenvoudig en toegankelijk."
 
 #: app/views/index.scm:78 app/views/index.scm:157 app/views/index.scm:161
-#: app/views/index.scm:312 app/views/index.scm:352
+#: app/views/index.scm:312 app/views/index.scm:352 app/views/index.scm:356
 msgid "start a project"
 msgstr "een project starten"
 
 #: app/views/index.scm:87 app/views/index.scm:166 app/views/index.scm:169
 #: app/views/projects.scm:292 app/views/projects.scm:434
 #: lib/lucidplan/html.scm:301 lib/lucidplan/html.scm:502
-#: lib/lucidplan/html.scm:725
+#: lib/lucidplan/html.scm:725 lib/lucidplan/html.scm:800
 msgid "projects"
 msgstr "projecten"
 
@@ -280,11 +322,11 @@ msgstr "werkstroomkolommen"
 msgid "welcome"
 msgstr ""
 
-#: app/views/index.scm:292 app/views/index.scm:332
+#: app/views/index.scm:292 app/views/index.scm:332 app/views/index.scm:336
 msgid "ready to plan something?"
 msgstr ""
 
-#: app/views/index.scm:296 app/views/index.scm:336
+#: app/views/index.scm:296 app/views/index.scm:336 app/views/index.scm:340
 msgid ""
 "Start a project in seconds, or read more about what LucidPlan is and how "
 "this instance is run."
@@ -325,9 +367,10 @@ msgid "tickets"
 msgstr "nieuw ticket"
 
 #: app/views/login.scm:44 app/views/login.scm:49 app/views/me.scm:144
-#: app/views/me.scm:148 app/views/me.scm:156 app/views/me.scm:276
-#: app/views/me.scm:356 app/views/me.scm:362 app/views/me.scm:374
-#: app/views/me.scm:444 app/views/me.scm:456
+#: app/views/me.scm:148 app/views/me.scm:156 app/views/me.scm:264
+#: app/views/me.scm:276 app/views/me.scm:356 app/views/me.scm:362
+#: app/views/me.scm:374 app/views/me.scm:444 app/views/me.scm:456
+#: app/views/me.scm:466 app/views/me.scm:543
 msgid "email"
 msgstr "e-mail"
 
@@ -339,7 +382,7 @@ msgstr "wachtwoord"
 #: app/views/login.scm:82 app/views/login.scm:86 app/views/login.scm:111
 #: app/views/me.scm:130 app/views/me.scm:134 app/views/me.scm:142
 #: lib/lucidplan/html.scm:259 lib/lucidplan/html.scm:456
-#: lib/lucidplan/html.scm:718
+#: lib/lucidplan/html.scm:718 lib/lucidplan/html.scm:793
 msgid "login"
 msgstr "inloggen"
 
@@ -349,6 +392,7 @@ msgstr "account om te herstellen (e-mail)"
 
 #: app/views/login.scm:75 app/views/login.scm:77 app/views/login.scm:81
 #: app/views/me.scm:249 app/views/me.scm:317 app/views/me.scm:329
+#: app/views/me.scm:421
 msgid "reset"
 msgstr "herstellen"
 
@@ -358,13 +402,23 @@ msgstr "inloggen bij LucidPlan"
 
 #: app/views/login.scm:93 app/views/login.scm:115 app/views/login.scm:128
 #: app/views/me.scm:127 app/views/me.scm:131 app/views/me.scm:139
-#: app/views/me.scm:237 app/views/me.scm:249
+#: app/views/me.scm:237 app/views/me.scm:249 app/views/me.scm:341
 msgid "reset password"
 msgstr "wachtwoord herstellen"
 
 #: app/views/me.scm:54 app/views/me.scm:61 app/views/me.scm:66
+#: app/views/me.scm:127
 msgid "my unique id:"
 msgstr "mijn unieke id:"
+
+#: app/views/me.scm:57
+msgid "this account may read, and nothing else"
+msgstr ""
+
+#: app/views/me.scm:59 app/views/me.scm:155 app/views/me.scm:159
+#: app/views/me.scm:167 app/views/me.scm:267
+msgid "permissions"
+msgstr "rechten"
 
 #: app/views/me.scm:64 app/views/me.scm:71 app/views/me.scm:76
 msgid "my permissions (in database):"
@@ -373,6 +427,14 @@ msgstr "mijn rechten (in de database):"
 #: app/views/me.scm:75 app/views/me.scm:82 app/views/me.scm:87
 msgid "current session permissions (in token):"
 msgstr "rechten van deze sessie (in het token):"
+
+#: app/views/me.scm:76
+msgid "invited"
+msgstr ""
+
+#: app/views/me.scm:77 app/views/scrum.scm:47
+msgid "active"
+msgstr ""
 
 #: app/views/me.scm:82 app/views/me.scm:89 app/views/me.scm:94
 msgid ""
@@ -386,115 +448,203 @@ msgstr ""
 msgid "logged in until"
 msgstr "ingelogd tot"
 
-#: app/views/me.scm:101 app/views/me.scm:113 lib/lucidplan/html.scm:279
-#: lib/lucidplan/html.scm:478 lib/lucidplan/html.scm:721
+#: app/views/me.scm:90 app/views/me.scm:101 app/views/me.scm:113
+#: lib/lucidplan/html.scm:279 lib/lucidplan/html.scm:478
+#: lib/lucidplan/html.scm:721 lib/lucidplan/html.scm:796
 msgid "me"
 msgstr "ik"
 
+#: app/views/me.scm:102
+msgid "your password was changed, and this session was renewed with it"
+msgstr ""
+
 #: app/views/me.scm:117 app/views/me.scm:121 app/views/me.scm:129
+#: app/views/me.scm:228
 msgid "go to user management"
 msgstr "naar gebruikersbeheer"
+
+#: app/views/me.scm:120
+#, fuzzy
+msgid "email:"
+msgstr "e-mail"
 
 #: app/views/me.scm:121 app/views/me.scm:125 app/views/me.scm:133
 msgid "logout"
 msgstr "uitloggen"
 
+#: app/views/me.scm:133
+#, fuzzy
+msgid "signed in until"
+msgstr "ingelogd tot"
+
 #: app/views/me.scm:138 app/views/me.scm:142 app/views/me.scm:150
 #: app/views/me.scm:273 app/views/me.scm:351 app/views/me.scm:358
 #: app/views/me.scm:370 app/views/me.scm:439 app/views/me.scm:451
+#: app/views/me.scm:462 app/views/me.scm:538
 msgid "username"
 msgstr "gebruikersnaam"
+
+#: app/views/me.scm:140 app/views/scrum.scm:317
+msgid "left"
+msgstr ""
+
+#: app/views/me.scm:146
+msgid "what this account may do"
+msgstr ""
+
+#: app/views/me.scm:149
+msgid ""
+"an administrator can change these on the user management page; the change "
+"reaches this session on your next request, so signing in again is not needed"
+msgstr ""
 
 #: app/views/me.scm:149 app/views/me.scm:153 app/views/me.scm:161
 msgid "id"
 msgstr "id"
 
-#: app/views/me.scm:155 app/views/me.scm:159 app/views/me.scm:167
-msgid "permissions"
-msgstr "rechten"
+#: app/views/me.scm:154
+#, fuzzy
+msgid "your password"
+msgstr "Herstel je wachtwoord"
+
+#: app/views/me.scm:156
+msgid ""
+"change it here: the form asks for the password you have now, because holding "
+"a session is not the same as knowing what protects it"
+msgstr ""
+
+#: app/views/me.scm:165
+#, fuzzy
+msgid "current password"
+msgstr "wachtwoord herstellen"
 
 #: app/views/me.scm:173 app/views/me.scm:177 app/views/me.scm:185
+#: app/views/me.scm:296
 msgid "are you sure you want to delete this user?"
 msgstr "weet je zeker dat je deze gebruiker wilt verwijderen?"
 
-#: app/views/me.scm:194 app/views/me.scm:206
-msgid "resend invite"
-msgstr ""
-
-#: app/views/me.scm:195 app/views/me.scm:206 app/views/me.scm:218
-msgid "User management"
-msgstr "Gebruikersbeheer"
-
-#: app/views/me.scm:199 app/views/me.scm:221 app/views/me.scm:233
-#: app/views/me.scm:328 app/views/me.scm:340
-msgid "new user"
-msgstr "nieuwe gebruiker"
-
-#: app/views/me.scm:201 app/views/me.scm:213
-#, fuzzy
-msgid "user management"
-msgstr "Gebruikersbeheer"
-
-#: app/views/me.scm:217 app/views/me.scm:242 app/views/me.scm:254
-msgid "Reset your password"
-msgstr "Herstel je wachtwoord"
-
-#: app/views/me.scm:220 app/views/me.scm:245 app/views/me.scm:257
-msgid "perform a password reset for"
-msgstr "herstel het wachtwoord van"
-
-#: app/views/me.scm:238 app/views/me.scm:301 app/views/me.scm:313
-msgid "new password"
-msgstr "nieuw wachtwoord"
-
-#: app/views/me.scm:244 app/views/me.scm:309 app/views/me.scm:321
-msgid "confirm password"
-msgstr "wachtwoord bevestigen"
-
-#: app/views/me.scm:262 app/views/me.scm:332 app/views/me.scm:344
-msgid "New User"
-msgstr "Nieuwe gebruiker"
-
-#: app/views/me.scm:281 app/views/me.scm:363 app/views/me.scm:368
-#: app/views/me.scm:380 app/views/me.scm:451 app/views/me.scm:463
-msgid "user permissions"
-msgstr "rechten van de gebruiker"
-
-#: app/views/me.scm:289 app/views/me.scm:301
+#: app/views/me.scm:186 app/views/me.scm:289 app/views/me.scm:301
+#: app/views/me.scm:393
 msgid "very weak"
 msgstr ""
 
-#: app/views/me.scm:291 app/views/me.scm:303
+#: app/views/me.scm:188 app/views/me.scm:291 app/views/me.scm:303
+#: app/views/me.scm:395
 msgid "weak"
 msgstr ""
 
-#: app/views/me.scm:293 app/views/me.scm:305
+#: app/views/me.scm:190 app/views/me.scm:293 app/views/me.scm:305
+#: app/views/me.scm:397
 msgid "fair"
 msgstr ""
 
-#: app/views/me.scm:295 app/views/me.scm:307
+#: app/views/me.scm:192 app/views/me.scm:295 app/views/me.scm:307
+#: app/views/me.scm:399
 msgid "strong"
 msgstr ""
 
-#: app/views/me.scm:296 app/views/me.scm:383 app/views/me.scm:395
-msgid "create"
-msgstr "aanmaken"
+#: app/views/me.scm:194 app/views/me.scm:206 app/views/me.scm:282
+msgid "resend invite"
+msgstr ""
 
-#: app/views/me.scm:297 app/views/me.scm:309
+#: app/views/me.scm:194 app/views/me.scm:297 app/views/me.scm:309
+#: app/views/me.scm:401
 msgid "very strong"
 msgstr ""
 
-#: app/views/me.scm:299 app/views/me.scm:311
+#: app/views/me.scm:195 app/views/me.scm:206 app/views/me.scm:218
+#: app/views/me.scm:319
+msgid "User management"
+msgstr "Gebruikersbeheer"
+
+#: app/views/me.scm:197 app/views/me.scm:299 app/views/me.scm:311
+#: app/views/me.scm:403
 msgid ""
 "aim for 12 or more characters, mixing words, upper and lower case, digits "
 "and symbols"
 msgstr ""
 
+#: app/views/me.scm:199 app/views/me.scm:238 app/views/me.scm:301
+#: app/views/me.scm:313 app/views/me.scm:405
+msgid "new password"
+msgstr "nieuw wachtwoord"
+
+#: app/views/me.scm:199 app/views/me.scm:221 app/views/me.scm:233
+#: app/views/me.scm:322 app/views/me.scm:328 app/views/me.scm:340
+#: app/views/me.scm:432
+msgid "new user"
+msgstr "nieuwe gebruiker"
+
+#: app/views/me.scm:201 app/views/me.scm:213 app/views/me.scm:308
+#, fuzzy
+msgid "user management"
+msgstr "Gebruikersbeheer"
+
+#: app/views/me.scm:208 app/views/me.scm:244 app/views/me.scm:309
+#: app/views/me.scm:321 app/views/me.scm:413
+msgid "confirm password"
+msgstr "wachtwoord bevestigen"
+
+#: app/views/me.scm:217 app/views/me.scm:242 app/views/me.scm:254
+#: app/views/me.scm:346
+msgid "Reset your password"
+msgstr "Herstel je wachtwoord"
+
+#: app/views/me.scm:217
+#, fuzzy
+msgid "change password"
+msgstr "nieuw wachtwoord"
+
+#: app/views/me.scm:220 app/views/me.scm:245 app/views/me.scm:257
+#: app/views/me.scm:349
+msgid "perform a password reset for"
+msgstr "herstel het wachtwoord van"
+
+#: app/views/me.scm:232
+msgid "log out"
+msgstr ""
+
+#: app/views/me.scm:238
+msgid "email me a reset link instead"
+msgstr ""
+
+#: app/views/me.scm:261
+msgid "this is you"
+msgstr ""
+
+#: app/views/me.scm:262 app/views/me.scm:332 app/views/me.scm:344
+#: app/views/me.scm:436
+msgid "New User"
+msgstr "Nieuwe gebruiker"
+
+#: app/views/me.scm:281 app/views/me.scm:363 app/views/me.scm:368
+#: app/views/me.scm:380 app/views/me.scm:451 app/views/me.scm:463
+#: app/views/me.scm:472 app/views/me.scm:550
+msgid "user permissions"
+msgstr "rechten van de gebruiker"
+
+#: app/views/me.scm:283
+msgid "send a reset link"
+msgstr ""
+
+#: app/views/me.scm:296 app/views/me.scm:383 app/views/me.scm:395
+#: app/views/me.scm:481
+msgid "create"
+msgstr "aanmaken"
+
+#: app/views/me.scm:324
+msgid ""
+"an account is created by an operator and claimed by its owner: the invite "
+"below is a link to set a password, and the same link is what a reader who "
+"forgot theirs asks for"
+msgstr ""
+
 #: app/views/me.scm:334 app/views/me.scm:422 app/views/me.scm:434
+#: app/views/me.scm:521
 msgid "Edit User"
 msgstr "Gebruiker bewerken"
 
-#: app/views/me.scm:418 app/views/me.scm:430
+#: app/views/me.scm:418 app/views/me.scm:430 app/views/me.scm:517
 #, fuzzy
 msgid "edit user"
 msgstr "Gebruiker bewerken"
@@ -867,10 +1017,6 @@ msgstr ""
 msgid "planned"
 msgstr ""
 
-#: app/views/scrum.scm:47
-msgid "active"
-msgstr ""
-
 #: app/views/scrum.scm:80
 msgid "no dates yet"
 msgstr ""
@@ -898,10 +1044,6 @@ msgstr ""
 #: app/views/tickets.scm:812 app/views/tickets.scm:1449
 msgid "done"
 msgstr "gedaan"
-
-#: app/views/scrum.scm:317
-msgid "left"
-msgstr ""
 
 #: app/views/scrum.scm:324
 msgid "— what is left"
@@ -996,27 +1138,27 @@ msgid "no milestones yet: a date the project promised is what this page keeps"
 msgstr ""
 
 #: app/views/tickets.scm:150 lib/lucidplan/html.scm:707
-#: lib/lucidplan/html.scm:943
+#: lib/lucidplan/html.scm:943 lib/lucidplan/html.scm:1019
 msgid "To-do"
 msgstr "Te doen"
 
 #: app/views/tickets.scm:151 lib/lucidplan/html.scm:709
-#: lib/lucidplan/html.scm:945
+#: lib/lucidplan/html.scm:945 lib/lucidplan/html.scm:1021
 msgid "Work in Progress"
 msgstr "In behandeling"
 
 #: app/views/tickets.scm:152 lib/lucidplan/html.scm:711
-#: lib/lucidplan/html.scm:947
+#: lib/lucidplan/html.scm:947 lib/lucidplan/html.scm:1023
 msgid "In Review"
 msgstr "In beoordeling"
 
 #: app/views/tickets.scm:153 lib/lucidplan/html.scm:713
-#: lib/lucidplan/html.scm:949
+#: lib/lucidplan/html.scm:949 lib/lucidplan/html.scm:1025
 msgid "Done"
 msgstr "Gedaan"
 
 #: app/views/tickets.scm:154 lib/lucidplan/html.scm:715
-#: lib/lucidplan/html.scm:951
+#: lib/lucidplan/html.scm:951 lib/lucidplan/html.scm:1027
 msgid "Rejected"
 msgstr "Afgewezen"
 
@@ -1109,7 +1251,7 @@ msgstr "ticket bewerken"
 #: app/views/tickets.scm:485 app/views/tickets.scm:590
 #: app/views/tickets.scm:1113 app/views/tickets.scm:1619
 #: app/views/tickets.scm:1803 app/views/tickets.scm:2959
-#: lib/lucidplan/html.scm:965
+#: lib/lucidplan/html.scm:965 lib/lucidplan/html.scm:1041
 msgid "story points"
 msgstr ""
 
@@ -1486,11 +1628,13 @@ msgid "Copyright © Josep Bigorra  &lt;jjbigorra@gmail.com&gt;"
 msgstr "Copyright © Josep Bigorra  &lt;jjbigorra@gmail.com&gt;"
 
 #: lib/lucidplan/html.scm:86 lib/lucidplan/html.scm:88
+#: lib/lucidplan/html.scm:89
 #, fuzzy
 msgid "back to top"
 msgstr "terug naar boven"
 
 #: lib/lucidplan/html.scm:91 lib/lucidplan/html.scm:96
+#: lib/lucidplan/html.scm:99
 msgid "MIT license"
 msgstr "MIT-licentie"
 
@@ -1499,73 +1643,74 @@ msgid "LucidPlan"
 msgstr "LucidPlan"
 
 #: lib/lucidplan/html.scm:529 lib/lucidplan/html.scm:840
-#: lib/lucidplan/html.scm:1193
+#: lib/lucidplan/html.scm:1193 lib/lucidplan/html.scm:1251
 msgid "Search..."
 msgstr "Zoeken..."
 
 #: lib/lucidplan/html.scm:539 lib/lucidplan/html.scm:850
-#: lib/lucidplan/html.scm:1203
+#: lib/lucidplan/html.scm:1203 lib/lucidplan/html.scm:1261
 msgid "search"
 msgstr "zoeken"
 
 #: lib/lucidplan/html.scm:572 lib/lucidplan/html.scm:883
-#: lib/lucidplan/html.scm:1236
+#: lib/lucidplan/html.scm:1236 lib/lucidplan/html.scm:1294
 msgid "Title - Ascending"
 msgstr "Titel - oplopend"
 
 #: lib/lucidplan/html.scm:574 lib/lucidplan/html.scm:885
-#: lib/lucidplan/html.scm:1238
+#: lib/lucidplan/html.scm:1238 lib/lucidplan/html.scm:1296
 msgid "Title - Descending"
 msgstr "Titel - aflopend"
 
 #: lib/lucidplan/html.scm:577 lib/lucidplan/html.scm:888
-#: lib/lucidplan/html.scm:1241
+#: lib/lucidplan/html.scm:1241 lib/lucidplan/html.scm:1299
 msgid "Created - Ascending"
 msgstr "Aangemaakt - oplopend"
 
 #: lib/lucidplan/html.scm:579 lib/lucidplan/html.scm:890
-#: lib/lucidplan/html.scm:1243
+#: lib/lucidplan/html.scm:1243 lib/lucidplan/html.scm:1301
 msgid "Created - Descending"
 msgstr "Aangemaakt - aflopend"
 
 #: lib/lucidplan/html.scm:582 lib/lucidplan/html.scm:893
-#: lib/lucidplan/html.scm:1246
+#: lib/lucidplan/html.scm:1246 lib/lucidplan/html.scm:1304
 msgid "Last edited - Ascending"
 msgstr "Laatst bewerkt - oplopend"
 
 #: lib/lucidplan/html.scm:584 lib/lucidplan/html.scm:895
-#: lib/lucidplan/html.scm:1248
+#: lib/lucidplan/html.scm:1248 lib/lucidplan/html.scm:1306
 msgid "Last edited - Descending"
 msgstr "Laatst bewerkt - aflopend"
 
 #: lib/lucidplan/html.scm:587 lib/lucidplan/html.scm:898
-#: lib/lucidplan/html.scm:1251
+#: lib/lucidplan/html.scm:1251 lib/lucidplan/html.scm:1309
 msgid "Priority - Ascending"
 msgstr "Prioriteit - oplopend"
 
 #: lib/lucidplan/html.scm:589 lib/lucidplan/html.scm:900
-#: lib/lucidplan/html.scm:1253
+#: lib/lucidplan/html.scm:1253 lib/lucidplan/html.scm:1311
 msgid "Priority - Descending"
 msgstr "Prioriteit - aflopend"
 
-#: lib/lucidplan/html.scm:624
+#: lib/lucidplan/html.scm:624 lib/lucidplan/html.scm:661
 #, fuzzy
 msgid "go to project"
 msgstr "project bewerken"
 
-#: lib/lucidplan/html.scm:646
+#: lib/lucidplan/html.scm:646 lib/lucidplan/html.scm:684
+#: lib/lucidplan/html.scm:705
 msgid "🔗 go to"
 msgstr ""
 
-#: lib/lucidplan/html.scm:734
+#: lib/lucidplan/html.scm:734 lib/lucidplan/html.scm:809
 msgid "poker"
 msgstr ""
 
 #: lib/lucidplan/html.scm:735 lib/lucidplan/html.scm:1074
-#: lib/lucidplan/html.scm:1425
+#: lib/lucidplan/html.scm:1425 lib/lucidplan/html.scm:1483
 msgid "language"
 msgstr "taal"
 
-#: lib/lucidplan/html.scm:963
+#: lib/lucidplan/html.scm:963 lib/lucidplan/html.scm:1039
 msgid "t-shirt sizes"
 msgstr ""
