@@ -3,7 +3,8 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright © Josep Bigorra <jjbigorra@gmail.com>
 
--- What the integration suite reads: one project with one ticket in it.
+-- What the integration suite reads: one project with one ticket in it, and one
+-- reader to sign in as.
 --
 -- The suite asks a running server for pages, and a page that lists nothing is
 -- a page that proves nothing -- a project read out of the database is what
@@ -37,3 +38,18 @@ VALUES (1,
         'task',
         datetime('now'),
         1);
+
+-- The reader the sign-in reading signs in as.  The row keeps the SHA-256 of
+-- `hunter2' with the salt `s3salt' -- the pair `test/veritas/unit/credentials-
+-- spec.scm' reads, written here out of band -- so the password the suite types
+-- is the one this row was written with, and `password-matches?' is what puts
+-- the two together.  `permissions' is read with `eval-string', and a user the
+-- application creates is written as `~s' of the list in a quasiquote, so it is
+-- that same shape here.
+INSERT INTO "user" (id, username, email, password, salt, permissions)
+VALUES ('99999999-0000-4444-8888-000000000000',
+        'Fixture Reader',
+        'reader@example.org',
+        '6129507c66a1a64636e076a69846bdf681014f570288a44e3316a6b9606118e8',
+        's3salt',
+        '`(lucidplan:ticket-create)');

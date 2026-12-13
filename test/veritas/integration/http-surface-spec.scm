@@ -25,6 +25,8 @@
   #:use-module (web response)
   #:use-module (web uri)
   #:use-module (ice-9 receive)
+  #:use-module (srfi srfi-1)
+  #:use-module (srfi srfi-13)
   #:export (spec))
 
 ;; The server the suite reads.  `maak test-integration' starts one on this
@@ -37,6 +39,12 @@
 (define fixture-project "integration-fixture")
 (define fixture-title "Integration Fixture")
 (define fixture-ticket "A fixture ticket")
+
+;; The reader the fixture writes, whose password is the one its row was hashed
+;; with.  The name is what the page behind the sign-in should say.
+(define fixture-reader-email "reader@example.org")
+(define fixture-reader-password "hunter2")
+(define fixture-reader-name "Fixture Reader")
 
 ;;; ====== Asking the server ======
 
@@ -80,6 +88,51 @@ the test that reads one is reading the redirect itself."
 
 (define (body-of path)
   (caddr (page path)))
+
+;;; ====== Signing in ======
+
+(define (session-cookie response)
+  "The session token RESPONSE set as a cookie, or #f.
+
+A sign-in answers with `Set-Cookie: x-bewaking-lucidplan=<token>; ...', and the
+token in it is what a browser keeps and sends back.  That is the value read
+here, and the one handed to the next request."
+  (let* ((header (assq-ref (response-headers response) 'set-cookie))
+         (lines (cond ((string? header) (list header))
+                      ((list? header) header)
+                      (else '())))
+         (prefix "x-bewaking-lucidplan="))
+    (any (lambda (line)
+           (and (string-prefix? prefix line)
+                (let ((rest (substring line (string-length prefix))))
+                  (substring rest 0 (or (string-index rest #\;)
+                                        (string-length rest))))))
+         lines)))
+
+(define* (sign-in #:key email password)
+  "Sign in as EMAIL with PASSWORD, and answer `(values status location token)'."
+  (receive (response body)
+      (http-request (string->uri (string-append base-url "/login"))
+                    #:method 'POST
+                    #:body (string-append "email=" email "&password=" password)
+                    #:headers '((content-type
+                                 application/x-www-form-urlencoded))
+                    #:streaming? #f)
+    (values (response-code response)
+            (redirect-target (assq-ref (response-headers response) 'location))
+            (session-cookie response))))
+
+(define (page-with-cookie path token)
+  "The page PATH as `(status type body)', asked with the session TOKEN."
+  (receive (response body)
+      (http-request (string->uri (string-append base-url path))
+                    #:headers `((cookie
+                                 . ,(string-append "x-bewaking-lucidplan="
+                                                   (or token ""))))
+                    #:streaming? #f)
+    (list (response-code response)
+          (car (response-content-type response))
+          (if (string? body) body ""))))
 
 ;;; ====== The suite ======
 
@@ -172,6 +225,32 @@ the test that reads one is reading the redirect itself."
                                     "back to the sign-in page, saying it did not match"
                                     #:expect (or location "")
                                     #:got "login_failed=true"))))
+         (test "a sign-in mints a session the same server reads back"
+               #:shuffle? #f
+               ;; The sign-in is the one place a session is written, and every
+               ;; page behind a sign-in is where it is read.  A format the
+               ;; writer emits and the reader refuses would look exactly like a
+               ;; wrong password from the outside, so the cookie is read here,
+               ;; recognised as the envelope it is, and sent back.
+               (call-with-values
+                   (lambda ()
+                     (sign-in #:email fixture-reader-email
+                              #:password fixture-reader-password))
+                 (lambda (status location token)
+                   (assert-equal #:name
+                                 "the right password is answered with the dashboard"
+                                 #:expect "/projects?login_succeeded=true"
+                                 #:got location)
+                   (assert-true (and token (string-prefix? "BWK5." token))
+                                #:name "and the session it sets is a BWK5 envelope")
+                   (assert-equal #:name
+                                 "the page behind the sign-in opens with that session"
+                                 #:expect 200
+                                 #:got (car (page-with-cookie "/me" token)))
+                   (assert-contains #:name
+                                    "and it is the reader's own page"
+                                    #:expect (caddr (page-with-cookie "/me" token))
+                                    #:got fixture-reader-name))))
          (test "the files a page and a crawler read are served as what they are"
                #:shuffle? #f
                (assert-equal #:name
