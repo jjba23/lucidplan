@@ -61,6 +61,14 @@
                             #:name "and the tint it wears in the dark theme")
                (assert-true (defines-class? sheet "bg-stone-100\\/75")
                             #:name "the tint a pane of glass wears")
+               ;; A pane rounds itself with the step its own title bar and
+               ;; status strip round their corners to, and that step is a
+               ;; class the sheet has to carry: a pane whose rounding was
+               ;; dropped is a square pane wearing rounded chrome, which is
+               ;; what the front page's own hero was until the class was
+               ;; named where a page can see it.
+               (assert-true (defines-class? sheet "rounded-3xl")
+                            #:name "the rounding a pane of glass wears")
                (assert-true (defines-class? sheet "shadow-lg")
                             #:name "the shadow under the bar")
                (assert-true (defines-class? sheet "sticky")
