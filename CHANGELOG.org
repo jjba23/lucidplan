@@ -26,6 +26,22 @@ maak migrate
 
 ----------------------------------
 
+* v1.25.0 (2026-12-13)
+
+** Changed
+
+- **A session could be handed to a stranger, and that is fixed first.** Artanis keeps one cookie record per route, built when the route is registered, and hands that record to every answer the route gives.  So a route that wrote a cookie with `:cookies-set!` was answering every later request with the last visitor's value -- and on `POST /login` that value was a live session token.  Anybody who posted to the sign-in form, with any password and no account at all, was handed the previous visitor's session cookie: a full account takeover by asking for one.  Every route that set a cookie now builds it in the request that made the choice (`remember-cookie!` / `forget-cookie!`), and neither sign-in path mints a token before the password has matched.  An instance that ran 1.24.2 or earlier with a reachable sign-in form should be upgraded, and an operator who cannot say who posted to it may want to change `encryption-key` and `signing-key` in `env.scm`, which ends every session at once.
+  
+  **User management and the password reset flow were brought up to what the same pages are in wikimusic.**  What a session may do is read from the account's row on every guarded request rather than from the token it carries, so an operator's edit reaches its reader on their next request and closing an account ends the sessions it was holding -- before this, a deleted user went on using an instance for as long as their cookie lasted.  The grants are read as data, matched against the ones this application has, where the column was handed to `eval-string`.
+  
+  A stored password is derived with Argon2id now, and the string records the algorithm, its cost and its salt.  A row written the old way -- a bare SHA-256 of the password and the row's salt -- still signs in, and is replaced with a derived one on the sign-in that proves the password: nobody is locked out, nothing is asked of a reader, and no password changes.
+  
+  The account page lists what each account is (active, or invited and waiting for its owner) and what it may do, and offers the three things an operator does to it.  Two of them are refused with a reason on the page: closing your own account, and taking the manage grant away from it, because either leaves the operator with no way back in.
+  
+  A signed-in reader manages themselves on `/me`, which now shows what the account may do *now* and carries a form for a new password.  It asks for the current password -- a cookie is not proof enough to change what protects it -- enforces the same strength floor as the reset link, and renews the session when the password changes.
+  
+  The suite reads all of it against a running server: the leak as a leak (a refused sign-in answers with nobody's session), a reader changing their password and signing in with it, an operator refused their own deletion and their own demotion, and a closed account's session refused at once.
+
 * v1.24.2 (2026-12-13)
 
 ** Changed
