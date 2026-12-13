@@ -26,6 +26,16 @@ maak migrate
 
 ----------------------------------
 
+* v1.27.1 (2026-12-13)
+
+** Changed
+
+- **A migration run now fails when the ledger has drifted.** A ledger that disagrees with the migration files is the one way a migration is missed: a file edited after it was applied, or a ledger row naming a file this release no longer carries, holds the whole plan back -- mutastructura answers `NOTHING TO DO!` whether or not there is something left to do -- and a deployment in that state serves a schema its code has moved past.
+  
+  That is what happened to the live instance on the way to 1.27.0: its ledger still said `2026-11-15` while the code read `project.visibility`, `project.owner_id` and the three tables 1.26.0 and 1.27.0 add, so `/projects` answered 500 to everyone. The instance's ledger has been repaired and brought up to date -- its eight drifted checksums realigned, its two orphan rows dropped, both migrations applied -- and `/`, `/projects` and a backlog answer 200 again.
+  
+  `maak migrate` now reads the plan back with `mutastructura validate` after it runs, so the task fails and the deploy with it instead of leaving a deployment to serve a schema it cannot read. The manual says what the failure means and how to repair a ledger that has drifted: `mutastructura repair` for a checksum, a dropped ledger row for a file the tree no longer carries.
+
 * v1.27.0 (2026-12-13)
 
 ** Changed
