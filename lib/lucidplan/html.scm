@@ -155,6 +155,21 @@
 ;;; they look like is drawn by `lucidplan-luxe.css', which is where the three
 ;;; colours and the glyphs revealed on hover live.
 
+;;; ===== The pane, and the rounding its chrome follows =====
+
+;; The rounding a pane of glass wears, named here rather than left to the
+;; component's own default.  Two things read it: the title bar and the status
+;; strip a window-shaped pane can wear round their own corners to this very
+;; step (`--hg-glass-clip' in `pub/css/lucidplan-luxe.css'), so a pane that wore
+;; another step would be a rounded gradient painted inside a different curve;
+;; and the stylesheet a page reads is pruned to the classes this repository
+;; quotes, so a step only the framework's source carries never reaches the file
+;; and the pane renders square while its chrome rounds.  Quoting it once, here,
+;; is what keeps both halves of that in step -- `rounded-3xl' is in the pruned
+;; sheet because this line is, and the stylesheet suite reads for it.
+(define-public pane-rounding-classes
+  '(rounded-3xl))
+
 (define-public (window-controls)
   "The three lights a window wears at the start of its title bar."
   `((span (@ (class ,(mk-class '(lp-traffic)))
@@ -963,6 +978,7 @@ nothing about going anywhere."
     frosted-tint-classes
     recessed-tint-classes
     chip-tint-classes
+    pane-rounding-classes
     window-controls
     window-titlebar
     bar-link

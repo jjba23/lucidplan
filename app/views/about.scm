@@ -104,6 +104,12 @@
                                                      ,contact-row))
                                               #:frost 3
                                               #:padding '()
+                                              ;; The title bar above rounds its
+                                              ;; top corners to this step, so
+                                              ;; the pane it sits in wears it
+                                              ;; too -- see
+                                              ;; `pane-rounding-classes'.
+                                              #:rounding pane-rounding-classes
                                               #:classes '(flex flex-col gap-4
                                                                w-full
                                                                lp-deep

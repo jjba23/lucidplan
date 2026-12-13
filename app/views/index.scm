@@ -176,14 +176,10 @@
                ;; the glass rather than a colour of their own.
                #:tint '(bg-stone-100/75 dark:bg-onyx-900/75)
                #:frost 3
-               ;; The rounding is named here rather than left to the pane's own
-               ;; default.  The stylesheet a page reads keeps the classes this
-               ;; repository quotes and no others, so a class only the
-               ;; framework's source carries never reaches the file: the pane
-               ;; arrived square while the bar above it and the strip below it
-               ;; rounded their own corners to this very step, which left a
-               ;; rounded gradient painted inside a square card.
-               #:rounding '(rounded-3xl)
+               ;; The pane names the rounding its own bar and status strip round
+               ;; their corners to: see `pane-rounding-classes', which is where
+               ;; the step is written down for both of them.
+               #:rounding pane-rounding-classes
                ;; Blue, warm and gold, one to a corner and one across the middle, each
                ;; drifting at its own pace and out of step with the others.
                #:washes (list (glass-wash '(bg-jeans-blue-500/50 w-96 h-96

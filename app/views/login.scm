@@ -131,6 +131,10 @@
                                    ;; business and the columns' business, so the
                                    ;; pane adds none of its own.
                                    #:padding '()
+                                   ;; The bar rounds its top corners to this
+                                   ;; step, so the pane wears it too -- see
+                                   ;; `pane-rounding-classes'.
+                                   #:rounding pane-rounding-classes
                                    ;; The one page a reader has to get through,
                                    ;; so it frosts deeply and answers the pointer:
                                    ;; it should feel like a place, not a form.
