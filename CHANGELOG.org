@@ -26,6 +26,22 @@ maak migrate
 
 ----------------------------------
 
+* v1.26.0 (2026-12-13)
+
+** Changed
+
+- **A project can be quieter than the instance.** An instance is public by being reachable, and until now so was everything in it: a backlog was a page, a project was a row in a list, and the sitemap told crawlers about both. The project form now offers three audiences, and the column behind it is read on every page that lists a project or opens one:
+  
+  - `public` -- the project is listed, and its backlog, board, sprints, epics and tables are for anyone who asks;
+  - `backlog-private` -- the project is listed with a badge, and everything inside it asks the reader to sign in;
+  - `private` -- the project is not listed anywhere (not in the project list, not in the front page's figures, not in the sitemap), and an address that names it answers as though there were no such project: the page that says there is nothing at this address, rather than a page that says whose door it is.
+  
+  A reader who is signed in sees all three. That is the whole of the access model: accounts on an instance are made by an operator rather than by signing up, so a session is as close to "one of us" as this application has, and there is no per-project membership. A private project is quieter, never writable by whoever can reach it -- every write still answers to the permissions it always did.
+  
+  What the audience reaches: the project list and a search over it, the front page's count, the sitemap, a project's backlog, board, sprints, epics and its planning tables, a ticket's edit form, a ticket's files, and a private project's picture. A planning table opened from a ticket is no more public than the backlog it was opened from; one opened on the poker page belongs to no project and stays open to anyone.
+  
+  Every project an instance already had reads as `public` -- the migration says so with its default, so upgrading an instance hides nothing, and a row written before the column existed is read the same way. The suite reads the new rule as a stranger and as a reader: a private project absent from the list and the sitemap, its backlog answered with a 404, a listed project whose backlog is private answered with the sign-in page, and both opening for a session.
+
 * v1.25.1 (2026-12-13)
 
 ** Changed
