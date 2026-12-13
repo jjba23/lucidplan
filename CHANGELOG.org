@@ -26,6 +26,18 @@ maak migrate
 
 ----------------------------------
 
+* v1.25.1 (2026-12-13)
+
+** Changed
+
+- **The forms were set at the wrong sizes, and now they are set at one.** The framework's field is a label at `text-lg` in a light weight over an input that fills whatever it is put in.  On a settings page that made the label the largest thing on the screen and an input in a wide pane a two-metre line; on a phone the same recipe was fine, which is why it survived.  Every field in the application now comes from one recipe in `(lucidplan html)` -- a small medium-weight label over a control that reads as one line -- so the size of a form is not something a page can get wrong one field at a time.  The sweep reaches all thirty fields and three dropdowns, and the dropdown is reduced the same way.
+  
+  **A page's head is one helper too**, and three pages now use it: the title at one size, a lead in the size the body is set in, and the page's own control at the far end of the title.  The account page, the account list and the planning poker page sit in the same constrained column rather than running the width of the window -- the poker form was a pane of empty space with a form in its left corner, and the account page had no panes at all.  The account page's sections are panes now (the tint and hairline every other card wears), its permission names are read as pills rather than as a monospaced list, and its session line says what it means.
+  
+  **Two smaller things a reader met as cramped or thin.**  What an operator writes in `about-org`, and what a ticket's description is written in, arrives as HTML from the Org exporter with no space between the blocks, so a heading landed on the line above it: `lp-prose` gives that block a rhythm of its own.  And the password meter was a five-pixel bar in a grey that read as a rule of the form rather than as a reading of the password; it is a thicker track with its score label at the size of a hint.
+  
+  Every page was rendered and looked at before and after -- the front page, the sign-in page, the about page, the account page, the account list and the poker page -- and the suite passes: 209 tests and 386 assertions in the unit run, 11 tests and 38 assertions against a running server.
+
 * v1.25.0 (2026-12-13)
 
 ** Changed
