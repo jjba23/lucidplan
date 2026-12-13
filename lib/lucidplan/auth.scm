@@ -46,6 +46,10 @@
   ;; imported under a prefix and read through the two wrappers below.
   #:use-module ((bewaking password) #:prefix password:)
   #:use-module (lucidplan env)
+  ;; Who a project is for is read from the project's own row, and both
+  ;; questions a request asks about it -- may this be listed, and is what is
+  ;; inside it public -- are answered in `(lucidplan domain project)'.
+  #:use-module (lucidplan domain project)
   #:use-module (lucidplan domain user)
   #:export (back-to-login unauthorized-api-message
                           bewaking-endpoint
@@ -65,7 +69,10 @@
                           all-permissions
                           session-has-permission?
                           session-permissions
-                          session-owner-id))
+                          session-owner-id
+                          readable-projects
+                          project-readable?
+                          project-refusal))
 
 ;;; ====== The session ======
 
@@ -336,6 +343,63 @@ executing either happy-flow-thunk or unhappy-flow-thunk."
            #:needed-permissions needed-permissions
            #:happy-flow happy-flow
            #:unhappy-flow unhappy-flow))
+
+;;; ====== Who a project is for ======
+;;;
+;;; A project says whether it is for anyone, for the people signed in, or for
+;;; nobody who is not (see `project-visibilities' in `(lucidplan domain
+;;; project)').  An instance is public by being reachable, so a project that
+;;; wants to be quieter than the instance has to be quieter than the instance
+;;; here: what a request may list, and what it may open, are answered in one
+;;; place so that no page can answer either of them its own way.
+;;;
+;;; "Signed in" is `session-owner-id', not the presence of a cookie: an
+;;; expired token is a reader who is signed out, and a project does not become
+;;; readable because a stale cookie is still in the jar.  Accounts here are
+;;; made by an operator (there is no sign-up), so a session is as close to
+;;; "one of us" as this application has.
+
+(define* (readable-projects #:key rc projects)
+  "The ones of PROJECTS this request may know exist.
+
+A reader who is signed in sees every project -- they are of this instance --
+and anyone else sees the ones that are not private."
+  (if (session-owner-id #:rc rc #:token-name session-cookie-name)
+      projects
+      (filter project-listed? projects)))
+
+(define* (project-readable? #:key rc project)
+  "Answer #t when the request in RC may open PROJECT.
+
+A public project is for anyone; the other two are for the people signed in to
+this instance, and a project that is private to a reader who is not signed in
+is not readable at all -- `project-refusal' is what says so in the shape a
+route needs."
+  (and project
+       (or (project-backlog-public? project)
+           (and (session-owner-id #:rc rc #:token-name session-cookie-name)
+                #t))))
+
+(define* (project-refusal #:key rc project (route "project"))
+  "Answer what a request for PROJECT is owed, or #f when it may be read.
+
+PROJECT is the row the route looked up, or #f when there is none.  A project
+that is not there, and one that is private to a reader who is not signed in,
+are answered the same way -- the page that says there is nothing at this
+address -- because a locked door that says whose door it is names its owner
+to anyone who guesses.  A backlog that is private answers with the sign-in
+page, which is what every other protected page of this instance does, and
+that project is listed and therefore public knowledge already.
+
+ROUTE names the address in the 404, as the framework writes it."
+  (cond
+    ((not project)
+     (throw 'artanis-err 404 'project-refusal route "no such project"))
+    ((project-readable? #:rc rc #:project project)
+     #f)
+    ((equal? "private" (project-visibility project))
+     (throw 'artanis-err 404 'project-refusal route "no such project"))
+    (else (back-to-login rc))))
 
 ;;; ====== What a page asks about its reader ======
 ;;;

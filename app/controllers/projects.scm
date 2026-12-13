@@ -37,11 +37,13 @@
                                 #f)
                                (else (get-from-qstr rc "search"))))
                 (project-repo (make-sqlite-project-repository rc))
-                (proj (cond
-                        ((nil? user-search)
-                         (get-projects project-repo))
-                        (else (search-projects project-repo
-                                               user-search)))))
+                (proj (readable-projects
+                       #:rc rc
+                       #:projects (cond
+                                    ((nil? user-search)
+                                     (get-projects project-repo))
+                                    (else (search-projects project-repo
+                                                           user-search))))))
            (response-emit (:mime rc
                                  (html-from-projects (:i18n rc)
                                                      #:projects proj
@@ -115,6 +117,14 @@
                  ;; rather than only given one afterwards.  Nothing here
                  ;; means the project uses the instance's statuses.
                  (ticket-statuses (assoc-ref body "ticket-statuses"))
+                 ;; Who the project is for, as the form offered it.  A value
+                 ;; the form did not offer is not written: the column decides
+                 ;; who may read the backlog, so it is read from the list of
+                 ;; audiences rather than trusted from the body.
+                 (visibility (let ((written (assoc-ref body "visibility")))
+                               (if (member written project-visibilities)
+                                   written
+                                   "public")))
                  (new-uuid (string-replace-substring (generate-string-uuid)
                                                      "\n" ""))
                  (project-repo (make-sqlite-project-repository rc)))
@@ -129,6 +139,7 @@
                               (ticket-statuses unquote
                                                (if ticket-statuses
                                                    ticket-statuses ""))
+                              (visibility unquote visibility)
                               (created-at unquote
                                           (current-time))))
             (redirect-to rc
@@ -194,6 +205,10 @@
                  ;; exactly what was entered, and it is the domain that reads
                  ;; it back (see `parse-ticket-statuses').
                  (ticket-statuses (assoc-ref body "ticket-statuses"))
+                 (visibility (let ((written (assoc-ref body "visibility")))
+                               (if (member written project-visibilities)
+                                   written
+                                   "public")))
                  (project-repo (make-sqlite-project-repository rc)))
             (update-project-by-human-id project-repo
                                         (params rc "human-id")
@@ -205,6 +220,7 @@
                                           (ticket-statuses unquote
                                                            (if ticket-statuses
                                                             ticket-statuses ""))
+                                          (visibility unquote visibility)
                                           (updated-at unquote
                                                       (current-time))))
 

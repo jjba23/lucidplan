@@ -63,9 +63,10 @@
        (let* ((human-id (params rc "project"))
               (project-repo (make-sqlite-project-repository rc))
               (project (get-project-by-human-id project-repo human-id)))
-         (if (not project)
-             (throw 'artanis-err 404 get "/epics/:project"
-                    "no such project")
+         (if (not (project-readable? #:rc rc #:project project))
+             (project-refusal #:rc rc
+                              #:project project
+                              #:route "/epics/:project")
              (call-with-values (lambda ()
                                  (epics-of rc project-repo human-id))
                (lambda (epics tickets statuses)
@@ -96,14 +97,20 @@
          (let* ((human-id (params rc "project"))
                 (project-repo (make-sqlite-project-repository rc))
                 (project (get-project-by-human-id project-repo human-id)))
-           (response-emit (:mime rc
+           (if (not (project-readable? #:rc rc #:project project))
+               (project-refusal #:rc rc
+                                #:project project
+                                #:route "/epics/:project/new")
+               (response-emit (:mime rc
                                  (epic-form-page (:i18n rc)
                                                  #:project project
-                                                 #:projects (get-projects
-                                                             project-repo)
+                                                 #:projects (readable-projects
+                                                             #:rc rc
+                                                             #:projects (get-projects
+                                                                         project-repo))
                                                  #:is-logged-in (:cookies-value
                                                                  rc
-                                                                 "x-bewaking-lucidplan"))))))
+                                                                 "x-bewaking-lucidplan")))))))
        (bewaking-endpoint #:token-name 'x-bewaking-lucidplan
                           #:needed-permissions '(lucidplan:ticket-create)
                           #:rc rc
@@ -127,11 +134,17 @@
                                                               'id)
                                                              (params rc
                                                               "human-id")))))
-           (response-emit (:mime rc
+           (if (not (project-readable? #:rc rc #:project project))
+               (project-refusal #:rc rc
+                                #:project project
+                                #:route "/epics/:project/id/:human-id/edit")
+               (response-emit (:mime rc
                                  (epic-form-page (:i18n rc)
                                                  #:project project
-                                                 #:projects (get-projects
-                                                             project-repo)
+                                                 #:projects (readable-projects
+                                                             #:rc rc
+                                                             #:projects (get-projects
+                                                                         project-repo))
                                                  #:epic epic
                                                  #:title (if epic
                                                              (assq-ref
@@ -151,7 +164,7 @@
                                                                    "")
                                                  #:is-logged-in (:cookies-value
                                                                  rc
-                                                                 "x-bewaking-lucidplan"))))))
+                                                                 "x-bewaking-lucidplan")))))))
        (bewaking-endpoint #:token-name 'x-bewaking-lucidplan
                           #:needed-permissions '(lucidplan:ticket-create)
                           #:rc rc

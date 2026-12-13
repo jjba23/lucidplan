@@ -183,8 +183,21 @@
 ;; the three is a question asked of a different table, and a page that queried
 ;; while drawing would be drawing from somewhere else than the markup says.
 (define (table-rows rc room-repo)
-  (let ((item-repo (make-sqlite-poker-item-repository rc))
-        (participant-repo (make-sqlite-poker-participant-repository rc)))
+  (let* ((item-repo (make-sqlite-poker-item-repository rc))
+         (participant-repo (make-sqlite-poker-participant-repository rc))
+         (project-repo (make-sqlite-project-repository rc))
+         (projects (get-projects project-repo))
+         ;; A table opened from a ticket is a table about that ticket, so it
+         ;; is no more public than the backlog it was opened from: see
+         ;; `project-readable?'.  A table opened on this page belongs to no
+         ;; project and is for anyone, which is what this page offers.
+         (readable-room? (lambda (room)
+                           (let* ((human (assq-ref room 'ticket-project))
+                                  (project (and human
+                                                (assoc human projects))))
+                             (or (not project)
+                                 (project-readable? #:rc rc
+                                                    #:project project))))))
     (map (lambda (room)
            (let* ((room-id (assq-ref room
                                      'id))
@@ -196,7 +209,7 @@
                    (cons 'asking (and item (assq-ref item
                                                      'title)))
                    (cons 'seats (length seats)))))
-         (let ((rooms (get-rooms room-repo)))
+         (let ((rooms (filter readable-room? (get-rooms room-repo))))
            (take rooms
                  (min (length rooms)
                       tables-shown))))))
@@ -361,6 +374,13 @@
               (ticket-repo (make-sqlite-ticket-repository rc))
               (room-id (params rc "room"))
               (room (get-room-by-id room-repo room-id))
+              ;; The project the table was opened from, when it was opened
+              ;; from a ticket: what decides who may watch it.
+              (room-project (and room
+                                 (assq-ref room 'ticket-project)
+                                 (get-project-by-human-id
+                                  project-repo
+                                  (assq-ref room 'ticket-project))))
               ;; The ticket the table was opened for, where it was opened for
               ;; one, and whether it is still there to be written onto: a
               ;; table whose ticket has since been deleted says so rather than
@@ -375,12 +395,22 @@
                                             (assq-ref room-ticket
                                                       'number)))
                                    #t)))
-         ;; A room id that names nothing is a wrong turn, so the reader is sent
-         ;; back to the list they came from rather than shown a page with
-         ;; nothing in it.
-         (if (not room)
-             (redirect-to rc (url-of (tables-url))
-                          #:status 302)
+         ;; A table opened from a ticket is no more public than that ticket's
+         ;; backlog (see `project-readable?'), and a room id that names nothing
+         ;; is a wrong turn: both are answered by `project-refusal', which the
+         ;; project of a table opened here -- there is none -- never reaches.
+         (cond
+           ;; A table opened from a ticket is no more public than that
+           ;; ticket's backlog; a room id that names nothing is a wrong turn,
+           ;; and the reader is sent back to the list they came from.
+           ((and room (not (project-readable? #:rc rc #:project room-project)))
+            (project-refusal #:rc rc
+                             #:project room-project
+                             #:route "/poker/:room"))
+           ((not room)
+            (redirect-to rc (url-of (tables-url))
+                         #:status 302))
+           (else
              (let ((item (get-current-item item-repo room-id))
                    (settled (get-items-by-room item-repo room-id)))
                (response-emit (:mime rc
@@ -419,7 +449,7 @@
                                                                  rc (:i18n rc))
                                                       #:is-logged-in (:cookies-value
                                                                       rc
-                                                                      "x-bewaking-lucidplan")))))))))
+                                                                      "x-bewaking-lucidplan"))))))))))
 
 ;; What a table has already put a number on, newest first, with the card it
 ;; agreed on.  The current item is left out -- it is drawn above them -- and

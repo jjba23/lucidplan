@@ -114,10 +114,14 @@
               (ticket-repo (make-sqlite-ticket-repository rc))
               (human (params rc "project"))
               (p (get-project-by-human-id project-repo human)))
-         (if (not p)
-             (redirect-to rc (url-of (format #f "~a/projects"
-                                             (current-myhost)))
-                          #:status 302)
+         ;; A project that is not there, and one this reader may not open, are
+         ;; answered by `project-refusal': the page that says there is nothing
+         ;; at this address, or the sign-in page a private backlog sends a
+         ;; stranger to.
+         (if (not (project-readable? #:rc rc #:project p))
+             (project-refusal #:rc rc
+                              #:project p
+                              #:route "/projects/:project/sprints")
              (let ((project-id (assq-ref p
                                          'id)))
                (response-emit (:mime rc
@@ -215,10 +219,10 @@
               (p (get-project-by-human-id project-repo human))
               (sprint (get-sprint-by-id sprint-repo sprint-id)))
          (cond
-           ((not p)
-            (redirect-to rc (url-of (format #f "~a/projects"
-                                            (current-myhost)))
-                         #:status 302))
+           ((not (project-readable? #:rc rc #:project p))
+            (project-refusal #:rc rc
+                             #:project p
+                             #:route "/projects/:project/sprints/:sprint-id"))
            ;; A sprint id that names nothing, or names a sprint of another
            ;; project, is a wrong turn: the reader is sent back to the list
            ;; they came from rather than shown a page with nothing in it.
@@ -470,10 +474,10 @@
               (ticket-repo (make-sqlite-ticket-repository rc))
               (human (params rc "project"))
               (p (get-project-by-human-id project-repo human)))
-         (if (not p)
-             (redirect-to rc (url-of (format #f "~a/projects"
-                                             (current-myhost)))
-                          #:status 302)
+         (if (not (project-readable? #:rc rc #:project p))
+             (project-refusal #:rc rc
+                              #:project p
+                              #:route "/projects/:project/milestones")
              (let ((project-id (assq-ref p
                                          'id)))
                (response-emit (:mime rc

@@ -7,6 +7,7 @@
   #:use-module (web uri)
   #:use-module (ice-9 format)
   #:use-module (lucidplan html)
+  #:use-module (lucidplan domain project)
   #:use-module (lucidplan avatars)
   #:use-module (artanis artanis)
   #:use-module (kracht prelude)
@@ -235,6 +236,34 @@ that the letter is still there to be seen while the picture is on its way."
 ;;; `pub/css/lucidplan-luxe.css' for the reveal itself) and uncovers the body
 ;;; drawn above.  The mark at the end of the row is what says so, and it is
 ;;; drawn only where the script that makes it true is running.
+(define (project-audience-badge G_ p)
+  "The pill a project wears when it is quieter than the instance, or `()'.
+
+A public project says nothing: its audience is the instance's, and a badge on
+every row is a badge nobody reads.  The two quieter ones are drawn in the
+colour of how much they hold back -- olive for a backlog, redwood for the
+project itself -- so a list says at a glance which of its rows are not for
+everyone."
+  (if (project-backlog-public? p)
+      '()
+      (let* ((visibility (project-visibility p))
+             (private? (equal? "private" visibility))
+             (tint (if private?
+                       '(bg-redwood-100/25 text-redwood-900
+                                           dark:bg-redwood-900/25
+                                           dark:text-redwood-100)
+                       '(bg-olive-100/25 text-olive-900
+                                         dark:bg-olive-900/25
+                                         dark:text-olive-100)))
+             (classes (append '(rounded-full px-2 py-1 text-xs font-medium
+                                             shrink-0)
+                              tint))
+             (label (if private?
+                        (G_ "private")
+                        (G_ "backlog private"))))
+        (list `(span (@ (class ,(mk-class classes)))
+                     ,label)))))
+
 (define (render-project-list-item G_ p)
   (let* ((id (proj-ref p
                        'id))
@@ -267,6 +296,10 @@ that the letter is still there to be seen while the picture is on its way."
                                                   truncate
                                                   grow))))
                     ,title)
+                ;; A project that is quieter than the instance says so on its
+                ;; own row: a reader looking at a list has to know which of
+                ;; these their neighbour cannot open, before they share one.
+                ,@(project-audience-badge G_ p)
                 ,(icon #:type 'caret-down
                        #:icon-css '(text-onyx-700 dark:text-stone-300 text-lg
                                     lp-disclosure-chevron)))
@@ -479,6 +512,7 @@ that the letter is still there to be seen while the picture is on its way."
                      #:description (proj-ref project 'description)
                      #:ticket-statuses (proj-ref project
                                                  'ticket-statuses)
+                     #:visibility (project-visibility project)
                      #:action (format #f "/projects/id/~a/edit"
                                       (proj-ref project
                                                 'human-id))
@@ -491,6 +525,7 @@ that the letter is still there to be seen while the picture is on its way."
                             (human-id "")
                             (description "")
                             (ticket-statuses "")
+                            (visibility "public")
                             (url "")
                             (vcs-url "")
                             (action "/projects/new")
@@ -556,6 +591,36 @@ that the letter is still there to be seen while the picture is on its way."
                                                                    dark:text-stone-500))))
                                             ,(G_
                                               "One status to a line: value | label | icon | glyph | bucket, where bucket is open, done or rejected. Leave empty to use the instance's statuses."))
+                                         ;; Who this project is for.  An
+                                         ;; instance is as public as the
+                                         ;; address it answers on; this is
+                                         ;; what makes one project quieter
+                                         ;; than the instance -- see
+                                         ;; `(lucidplan domain project)'.
+                                         ,(field-select
+                                           #:label (G_ "who may see this project")
+                                           #:name "visibility"
+                                           #:options (list (option #:value
+                                                                   "public"
+                                                                   #:content
+                                                                   (G_
+                                                                    "anyone: the project and its backlog")
+                                                                   #:selected-value
+                                                                   visibility)
+                                                           (option #:value
+                                                                   "backlog-private"
+                                                                   #:content
+                                                                   (G_
+                                                                    "signed in: the project is listed, its backlog is not")
+                                                                   #:selected-value
+                                                                   visibility)
+                                                           (option #:value
+                                                                   "private"
+                                                                   #:content
+                                                                   (G_
+                                                                    "signed in: the project is not listed at all")
+                                                                   #:selected-value
+                                                                   visibility)))
                                          (div (@ (class ,(mk-class '(flex
                                                                      flex-row
                                                                      gap-3

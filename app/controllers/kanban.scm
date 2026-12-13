@@ -28,7 +28,11 @@
        (define (get)
          (let* ((project-repo (make-sqlite-project-repository rc))
                 (ticket-repo (make-sqlite-ticket-repository rc))
-                (proj (get-projects project-repo))
+                (proj (readable-projects #:rc rc
+                                         #:projects (get-projects
+                                                     project-repo)))
+                (project-details (get-project-by-human-id project-repo
+                                                          (params rc "project")))
                 (user-sort (cond
                              ((not (equal? #f
                                            (get-from-qstr rc "sort")))
@@ -57,7 +61,11 @@
                                                 (assq-ref t
                                                           'human-id)))
                                             project-tickets)))
-           (response-emit (:mime rc
+           (if (not (project-readable? #:rc rc #:project project-details))
+               (project-refusal #:rc rc
+                                #:project project-details
+                                #:route "/kanban/:project")
+               (response-emit (:mime rc
                                  (kanban-from-tickets (:i18n rc)
                                                       #:projects proj
                                                       #:project (params rc
@@ -96,5 +104,5 @@
                                                                    #:permission 'lucidplan:ticket-create)
                                                       #:is-logged-in (:cookies-value
                                                                       rc
-                                                                      "x-bewaking-lucidplan"))))))
+                                                                      "x-bewaking-lucidplan")))))))
        (get)))

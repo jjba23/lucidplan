@@ -345,7 +345,9 @@ history entry that says somebody is better than one that fails to render."
                                   (equal? (:cookies-value rc
                                            "lucidplan-show-rejected") "true"))
                                  (else #f)))
-                (proj (get-projects project-repo))
+                (proj (readable-projects #:rc rc
+                                         #:projects (get-projects
+                                                     project-repo)))
                 (query-sort (entity-sort-from-query user-sort))
                 (project-details (get-project-by-human-id project-repo
                                                           (params rc "project")))
@@ -370,7 +372,14 @@ history entry that says somebody is better than one that fails to render."
                                   ticket-assignee-repo
                                   (params rc "project"))))
 
-           (response-emit (:mime rc
+           ;; A backlog that is not for anyone is not read by anyone who is
+           ;; not signed in: see `project-refusal', which answers in this
+           ;; branch so that its answer is the request's answer.
+           (if (not (project-readable? #:rc rc #:project project-details))
+               (project-refusal #:rc rc
+                                #:project project-details
+                                #:route "/tickets/:project")
+               (response-emit (:mime rc
                                  (html-from-tickets (:i18n rc)
                                                     #:is-logged-in
                                                     is-logged-in
@@ -456,7 +465,7 @@ history entry that says somebody is better than one that fails to render."
                                                     #:can-triage? (session-has-permission?
                                                                    #:rc rc
                                                                    #:token-name 'x-bewaking-lucidplan
-                                                                   #:permission 'lucidplan:ticket-create))))))
+                                                                   #:permission 'lucidplan:ticket-create)))))))
        (get)))
 
 (get "/tickets/:project/new"
@@ -469,7 +478,11 @@ history entry that says somebody is better than one that fails to render."
                 (user-repo (make-sqlite-user-repository rc))
                 (project-details (get-project-by-human-id project-repo
                                                           (params rc "project"))))
-           (response-emit (:mime rc
+           (if (not (project-readable? #:rc rc #:project project-details))
+               (project-refusal #:rc rc
+                                #:project project-details
+                                #:route "/tickets/:project/new")
+               (response-emit (:mime rc
                                  (html-new-ticket-form (:i18n rc)
                                                        #:is-logged-in (:cookies-value
                                                                        rc
@@ -481,7 +494,7 @@ history entry that says somebody is better than one that fails to render."
                                                        #:statuses (effective-ticket-statuses
                                                                    project-details)
                                                        #:users (get-id-to-username
-                                                                user-repo))))))
+                                                                user-repo)))))))
        (bewaking-endpoint #:token-name 'x-bewaking-lucidplan
                           #:needed-permissions '(lucidplan:ticket-create)
                           #:rc rc
@@ -676,7 +689,11 @@ history entry that says somebody is better than one that fails to render."
                 (assignee (if (nil? assignee-data) ""
                               (assq-ref assignee-data
                                         'user-id))))
-           (response-emit (:mime rc
+           (if (not (project-readable? #:rc rc #:project project-details))
+               (project-refusal #:rc rc
+                                #:project project-details
+                                #:route "/tickets/:project/id/:human-id/edit")
+               (response-emit (:mime rc
                                  (html-edit-ticket-form (:i18n rc)
                                                         #:projects proj
                                                         #:project (params rc
@@ -689,7 +706,7 @@ history entry that says somebody is better than one that fails to render."
                                                                  user-repo)
                                                         #:is-logged-in (:cookies-value
                                                                         rc
-                                                                        "x-bewaking-lucidplan"))))))
+                                                                        "x-bewaking-lucidplan")))))))
        (bewaking-endpoint #:token-name 'x-bewaking-lucidplan
                           #:needed-permissions '(lucidplan:ticket-create)
                           #:rc rc
@@ -1713,7 +1730,16 @@ history entry that says somebody is better than one that fails to render."
 (get "/tickets/:project/id/:human-id/attachments/:attachment-id"
      #:mime 'xml
      (lambda (rc)
-       (let* ((ticket-repo (make-sqlite-ticket-repository rc))
+       (let* ((project-repo (make-sqlite-project-repository rc))
+              (project (get-project-by-human-id project-repo
+                                                (params rc "project"))))
+         (if (not (project-readable? #:rc rc #:project project))
+             ;; A file of a ticket is a file of its backlog: no backlog, no
+             ;; file.  See `project-refusal'.
+             (project-refusal #:rc rc
+                              #:project project
+                              #:route "/tickets/:project/id/:human-id/attachments/:attachment-id")
+             (let* ((ticket-repo (make-sqlite-ticket-repository rc))
               (attachment-repo (make-sqlite-ticket-attachment-repository rc))
               (t (get-ticket-by-project-human-id-and-human-id ticket-repo
                                                               (params rc
@@ -1752,7 +1778,7 @@ history entry that says somebody is better than one that fails to render."
                                                                  attachment
                                                                  'filename))))))
              (response-emit ""
-                            #:status 404)))))
+                            #:status 404)))))))
 
 ;; ===== The hours spent on a ticket =====
 ;;

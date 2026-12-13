@@ -1,0 +1,12 @@
+-- Whether a project, and the backlog inside it, is for everyone who can reach
+-- this instance or for the people signed in to it.
+--
+--   public          the project and its backlog are for anyone who asks
+--   backlog-private the project is listed, and its backlog, boards, sprints
+--                   and tables need a session
+--   private         the project is not listed anywhere, and its addresses
+--                   answer as though there were no such project
+--
+-- Every project that exists today was for anyone, which is what the default
+-- says: an instance that upgrades keeps showing what it showed.
+ALTER TABLE project ADD COLUMN visibility TEXT NOT NULL DEFAULT 'public';

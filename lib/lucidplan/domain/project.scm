@@ -10,7 +10,46 @@
   #:export (get-projects search-projects get-project-by-human-id
                          get-project-avatar
                          update-project-by-human-id insert-project
-                         project-id-from-human-id))
+                         project-id-from-human-id
+                         project-visibilities project-visibility
+                         project-listed? project-backlog-public?))
+
+;; -- Who a project is for ---
+;;
+;; A project is written for one of three audiences, and every page that reads
+;; one has to know which before it answers:
+;;
+;;   public          anyone who can reach the instance
+;;   backlog-private the project itself is listed, and what is inside it -- the
+;;                   backlog, the board, the sprints, the epics, the tables --
+;;                   is for the people signed in to this instance
+;;   private         the project is not listed at all, and an address that
+;;                   names it answers as though it were not there
+;;
+;; These are the only two questions the rest of the application asks about
+;; that: may this be listed, and is what is inside it public.  A row written
+;; before the column existed answers `public', which is what it was.
+
+(define project-visibilities
+  '("public" "backlog-private" "private"))
+
+(define (project-visibility p)
+  "The audience PROJECT is written for, as one of `project-visibilities'."
+  (let ((written (and p (assq-ref p 'visibility))))
+    (if (and (string? written) (member written project-visibilities))
+        written
+        "public")))
+
+(define (project-listed? p)
+  "Answer #t when PROJECT may appear in a list, a count or a sitemap.
+
+A private project is not a project a stranger may know exists, so it is left
+out of every one of them rather than shown with a lock on it."
+  (not (equal? "private" (project-visibility p))))
+
+(define (project-backlog-public? p)
+  "Answer #t when what is inside PROJECT is for anyone who asks."
+  (equal? "public" (project-visibility p)))
 
 ;; -- Record definition ---
 

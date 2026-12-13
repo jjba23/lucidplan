@@ -37,6 +37,10 @@
 ;; The project the fixture seeds, named by its `human_id' -- which is what a
 ;; page addresses a project by.
 (define fixture-project "integration-fixture")
+;; The two quieter projects the fixture writes: one whose backlog is for the
+;; people signed in, and one that is not listed at all.
+(define fixture-backlog-project "backlog-fixture")
+(define fixture-private-project "private-fixture")
 (define fixture-title "Integration Fixture")
 (define fixture-ticket "A fixture ticket")
 
@@ -203,6 +207,82 @@ here, and the one handed to the next request."
                                   "the dashboard lists the same project"
                                   #:expect (body-of "/projects")
                                   #:got fixture-title)))
+         (test "a private project is not a project a stranger may find"
+               #:shuffle? #f
+               ;; An instance is public by being reachable, so a project that
+               ;; wants to be quieter than the instance has to be quieter here:
+               ;; it is left out of the list, out of the sitemap, and an
+               ;; address that names it answers as though it were not there --
+               ;; a locked door that says whose door it is names its owner to
+               ;; anyone who guesses.
+               (let ((listing (body-of "/projects"))
+                     (sitemap (body-of "/sitemap.xml")))
+                 (assert-contains #:name
+                                  "a project anyone may read is listed"
+                                  #:expect listing
+                                  #:got fixture-project)
+                 (assert-contains #:name
+                                  "a project whose backlog is private is listed"
+                                  #:expect listing
+                                  #:got "Backlog Fixture")
+                 (assert-false (string-contains listing "Private Fixture")
+                               #:name "a private project is not listed")
+                 (assert-false (string-contains sitemap fixture-private-project)
+                               #:name "and the sitemap does not name it")
+                 (assert-false (string-contains sitemap fixture-backlog-project)
+                               #:name "nor does it name a private backlog")))
+         (test "a private backlog is not read by a stranger"
+               #:shuffle? #f
+               (assert-equal #:name
+                             "a private project answers as though it were not there"
+                             #:expect 404
+                             #:got (status-of (string-append "/tickets/"
+                                                             fixture-private-project)))
+               (call-with-values
+                   (lambda ()
+                     (fetch (string-append "/tickets/"
+                                           fixture-backlog-project)))
+                 (lambda (status type body location)
+                   (assert-equal #:name
+                                 "a private backlog asks the reader to sign in"
+                                 #:expect 302
+                                 #:got status)
+                   (assert-equal #:name
+                                 "and says where"
+                                 #:expect "/login"
+                                 #:got location)))
+               (assert-equal #:name
+                             "while a public backlog is still a page"
+                             #:expect 200
+                             #:got (status-of (string-append "/tickets/"
+                                                             fixture-project))))
+         (test "the same backlogs open for a reader who is signed in"
+               #:shuffle? #f
+               (let* ((session (call-with-values
+                                   (lambda ()
+                                     (sign-in #:email fixture-reader-email
+                                              #:password fixture-reader-password))
+                                 list))
+                      (token (third session)))
+                 (assert-equal #:name
+                               "a private project's backlog opens with a session"
+                               #:expect 200
+                               #:got (car (page-with-cookie
+                                           (string-append "/tickets/"
+                                                          fixture-private-project)
+                                           token)))
+                 (assert-equal #:name
+                               "and so does the project that was listed anyway"
+                               #:expect 200
+                               #:got (car (page-with-cookie
+                                           (string-append "/tickets/"
+                                                          fixture-backlog-project)
+                                           token)))
+                 (assert-contains #:name
+                                  "the list inside a session names the private project"
+                                  #:expect (caddr (page-with-cookie "/projects"
+                                                                    token))
+                                  #:got "Private Fixture")))
          (test "a refusal is this application's own page"
                #:shuffle? #f
                (assert-equal #:name

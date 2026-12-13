@@ -35,7 +35,11 @@
          avatar
          created-at
          updated-at
-         deleted-at))
+         deleted-at
+         ;; Who this project is for: `public', `backlog-private' or `private'
+         ;; (see `(lucidplan domain project)').  It is read with every list and
+         ;; every page, so it belongs to the row's own columns.
+         visibility))
 
   (define conn
     (DB-open rc))

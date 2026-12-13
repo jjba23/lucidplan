@@ -25,6 +25,49 @@ VALUES ('11111111-2222-3333-4444-555555555555',
         'https://example.org/fixture.git',
         'A project the integration suite reads.');
 
+-- Two more projects, quieter than the instance: one whose backlog is for the
+-- people signed in, and one that is not listed at all.  Each has a ticket,
+-- because a backlog that holds nothing proves nothing about who may read it.
+INSERT INTO project (id, human_id, title, created_at, url, vcs_url,
+                     description, visibility)
+VALUES ('22222222-3333-4444-5555-666666666666',
+        'backlog-fixture',
+        'Backlog Fixture',
+        datetime('now'),
+        'https://example.org/backlog',
+        'https://example.org/backlog.git',
+        'A project whose backlog is for the people signed in.',
+        'backlog-private'),
+       ('33333333-4444-5555-6666-777777777777',
+        'private-fixture',
+        'Private Fixture',
+        datetime('now'),
+        'https://example.org/private',
+        'https://example.org/private.git',
+        'A project nobody signed out should know exists.',
+        'private');
+
+INSERT INTO ticket (human_id, id, project_id, title, description,
+                    ticket_status, ticket_type, created_at, priority)
+VALUES (1,
+        '77777777-8888-9999-0000-111111111111',
+        '22222222-3333-4444-5555-666666666666',
+        'A fixture ticket',
+        'Read by the suite.',
+        'todo',
+        'task',
+        datetime('now'),
+        1),
+       (1,
+        '88888888-9999-0000-1111-222222222222',
+        '33333333-4444-5555-6666-777777777777',
+        'A fixture ticket',
+        'Read by the suite.',
+        'todo',
+        'task',
+        datetime('now'),
+        1);
+
 -- `human_id' is the number a ticket is addressed by, and it is not filled in by
 -- this table's own default, so it is written here for the same reason.
 INSERT INTO ticket (human_id, id, project_id, title, description,

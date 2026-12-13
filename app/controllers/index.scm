@@ -7,6 +7,9 @@
 
 (import (lucidplan html)
         (lucidplan config)
+        ;; Who may see which project, asked the same way every other page asks
+        ;; it: the front page's figures and the sitemap both count projects.
+        (lucidplan auth)
         (web uri)
         (ice-9 string-fun)
         (lucidplan sqlite project)
@@ -30,7 +33,9 @@
      #:cookies #t
      (lambda (rc)
        (let* ((project-repo (make-sqlite-project-repository rc))
-              (proj (get-projects project-repo)))
+              (proj (readable-projects #:rc rc
+                                       #:projects (get-projects
+                                                   project-repo))))
          (response-emit (:mime rc
                                (welcome-page (:i18n rc)
                                              #:projects proj
@@ -48,7 +53,9 @@
      #:cookies #t
      (lambda (rc)
        (let* ((project-repo (make-sqlite-project-repository rc))
-              (proj (get-projects project-repo)))
+              (proj (readable-projects #:rc rc
+                                       #:projects (get-projects
+                                                   project-repo))))
          (response-emit (:mime rc
                                (about-page (:i18n rc)
                                            #:projects proj
@@ -61,9 +68,18 @@
 ;; out -- it is not a page a crawler can read.
 (get "/sitemap.xml"
      #:mime 'xml
+     ;; The sitemap asks which projects a reader may see, and that question
+     ;; reads the session's cookie.
+     #:cookies #t
      (lambda (rc)
        (let* ((project-repo (make-sqlite-project-repository rc))
-              (projects (get-projects project-repo))
+              ;; A sitemap is read by anyone and by crawlers with no session
+              ;; at all, so it names the projects whose *backlog* anyone may
+              ;; open -- a listed project whose backlog is private has an
+              ;; address a crawler would be sent to the sign-in page from,
+              ;; which is not a page a sitemap should promise.
+              (projects (filter project-backlog-public?
+                                (get-projects project-repo)))
               (paths (append '("/" "/about" "/projects")
                              (map (lambda (p)
                                     (format #f "/tickets/~a"

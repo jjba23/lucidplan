@@ -1528,6 +1528,46 @@ account's row on every guarded request rather than from the token the session
 carries, so an edit reaches its reader on their next request and closing an
 account ends the sessions it was holding.
 
+** Who may see a project
+:PROPERTIES:
+:CUSTOM_ID: who-may-see-a-project
+:END:
+
+An instance is as public as the address it answers on. A project does not have
+to be, and the project form offers three audiences:
+
+|-----------------+----------------------------------------------------------------------------|
+| *Audience*      | *What anyone without a session meets*                                      |
+|-----------------+----------------------------------------------------------------------------|
+| ~public~        | the project is listed, and its backlog, board, sprints, epics and tables    |
+|-----------------+----------------------------------------------------------------------------|
+| ~backlog-private~ | the project is listed with a badge; its backlog and the pages inside it  |
+|                 | ask the reader to sign in                                                  |
+|-----------------+----------------------------------------------------------------------------|
+| ~private~       | the project is not listed anywhere -- not in the project list, not in the  |
+|                 | front page's figures, not in the sitemap -- and an address that names it   |
+|                 | answers as though there were no such project                               |
+|-----------------+----------------------------------------------------------------------------|
+
+A reader who is signed in sees all three: accounts on an instance are made by
+an operator rather than by signing up, so a session is as close to "one of us"
+as this application has. That is the whole of the access model -- there is no
+per-project membership, and a private project is for everyone with an account.
+
+What the audience reaches: the project list, a search over it, the front
+page's count, the sitemap, a project's backlog, board, sprints, epics and its
+planning tables, a ticket's edit form, a ticket's files and a private
+project's picture. A planning table opened from a ticket is no more public
+than the backlog it was opened from; one opened on the poker page belongs to
+no project and is for anyone, which is what that page offers.
+
+Everything that writes still answers to the permissions it always did: a
+private project is quieter, not writable by whoever can reach it.
+
+The column is ~visibility~ on the ~project~ table, and every project an
+instance already had reads as ~public~ -- the migration says so with its
+default, so upgrading an instance hides nothing.
+
 ** The REST API
 :PROPERTIES:
 :CUSTOM_ID: the-rest-api
