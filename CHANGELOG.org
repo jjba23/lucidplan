@@ -26,6 +26,16 @@ maak migrate
 
 ----------------------------------
 
+* v1.24.2 (2026-12-13)
+
+** Changed
+
+- Every pane is round, and stays round from one place.  1.24.1 put `rounded-3xl` back in the pruned stylesheet, which is the step a pane rounds itself with -- and with that rule in the file the whole application came back round, not only the front page's hero: the sign-in page, the about page, the error page and the ticket page's cards were square for the same reason and were cured by the same rule.  That is checked here rather than assumed, by rendering each of those pages and looking at them: each reads as one curve from its title bar down to its status strip.
+  
+  What was still wrong was where the class came from: it reached the sheet as a side effect of the front page's hero naming it, so a later change to that page's rounding would have taken the rule out from under every other pane.  The step now lives in `(lucidplan html)` as `pane-rounding-classes`, beside the window chrome that rounds its own corners to the same value, and the three panes that wear that chrome -- the front page's hero, the sign-in page and the about page -- say they wear it.  The plain panes still read the component's default, which the sheet carries because this name quotes it.
+  
+  No page renders differently from 1.24.1; what changed is that one page's rounding can no longer unround the rest.
+
 * v1.24.1 (2026-12-13)
 
 ** Changed
