@@ -96,7 +96,16 @@
                                                               #:weight '(font-light))
                                                      ,(em (config-ref 'site-tagline)
                                                           #:size '(text-sm))
-                                                     (div (@ (class ,(mk-class '(max-w-prose
+                                                     ;; The operator's own words are
+                                                     ;; an Org document, and an Org
+                                                     ;; document renders with no
+                                                     ;; space between its blocks: a
+                                                     ;; heading lands on the
+                                                     ;; paragraph above it.  See
+                                                     ;; `lp-prose' in
+                                                     ;; `pub/css/lucidplan-luxe.css'.
+                                                     (div (@ (class ,(mk-class '(lp-prose
+                                                                                 max-w-prose
                                                                                  my-2))))
                                                           ,(org2html (config-ref 'about-org)))
                                                      ,links

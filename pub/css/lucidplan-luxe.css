@@ -455,6 +455,78 @@
   color: rgba(214, 211, 209, 0.7);
 }
 
+/* ===== 6b. Prose: what an Org document renders to =====
+
+   What an operator writes in `about-org', and what a ticket's description is
+   written in, arrives as HTML from the Org exporter: headings, paragraphs and
+   lists with structure but no space between them, so a heading lands on the
+   line above it and a list reads as if it belonged to the paragraph before.
+   These rules give that block a rhythm of its own, and cap a paragraph at a
+   reading measure.  They are element selectors two levels deep, which is why
+   they win over a utility class on one of those elements. */
+
+.lp-prose > * + * {
+  margin-block-start: 0.85rem;
+}
+
+.lp-prose h2,
+.lp-prose h3,
+.lp-prose h4 {
+  margin-block-start: 1.6rem;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.lp-prose h2 {
+  font-size: 1.45rem;
+}
+
+.lp-prose h3 {
+  font-size: 1.2rem;
+}
+
+.lp-prose h4 {
+  font-size: 1.05rem;
+}
+
+.lp-prose p,
+.lp-prose li {
+  line-height: 1.6;
+}
+
+.lp-prose p {
+  max-width: 65ch;
+}
+
+.lp-prose ul,
+.lp-prose ol {
+  padding-inline-start: 1.35rem;
+  max-width: 65ch;
+}
+
+.lp-prose li + li {
+  margin-block-start: 0.35rem;
+}
+
+.lp-prose blockquote {
+  margin-inline-start: 0;
+  padding-inline-start: 0.9rem;
+  border-inline-start: 2px solid var(--lp-hairline);
+  color: rgba(87, 83, 78, 0.9);
+}
+
+[data-theme="dark"] .lp-prose blockquote {
+  color: rgba(214, 211, 209, 0.85);
+}
+
+.lp-prose code {
+  font-family: "JuliaMono", ui-monospace, monospace;
+  font-size: 0.9em;
+  padding: 0.05rem 0.3rem;
+  border-radius: 0.35rem;
+  background: rgba(120, 113, 108, 0.18);
+}
+
 /* ===== 7. A toolbar above the page =====
 
    The bar is pinned, so once the page has moved under it the bar has to say

@@ -148,12 +148,17 @@
         meter.style.marginTop = "0.25rem";
 
         const track = document.createElement("div");
-        track.style.height = "0.5rem";
+        // A meter, not a hairline: thick enough to read at a glance, inset so
+        // it sits in the panel rather than on it, and rounded like every other
+        // bar in the interface.
+        track.style.height = "0.375rem";
         track.style.width = "100%";
         track.style.maxWidth = "28rem";
+        track.style.marginTop = "0.5rem";
         track.style.borderRadius = "9999px";
         track.style.overflow = "hidden";
-        track.style.background = "rgba(107, 114, 128, 0.3)";
+        track.style.background = "rgba(120, 113, 108, 0.25)";
+        track.style.boxShadow = "inset 0 0 0 1px rgba(120, 113, 108, 0.25)";
 
         const fill = document.createElement("div");
         fill.style.height = "100%";
@@ -162,13 +167,15 @@
         track.appendChild(fill);
 
         const label = document.createElement("p");
-        label.style.fontSize = "0.875rem";
-        label.style.marginTop = "0.25rem";
+        label.style.fontSize = "0.8125rem";
+        label.style.fontWeight = "500";
+        label.style.marginTop = "0.4rem";
         label.setAttribute("aria-live", "polite");
 
         const hint = document.createElement("p");
         hint.style.fontSize = "0.75rem";
-        hint.style.opacity = "0.8";
+        hint.style.marginTop = "0.1rem";
+        hint.style.opacity = "0.75";
         if (container.dataset.strengthHint) {
             hint.textContent = container.dataset.strengthHint;
         }
