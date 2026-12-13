@@ -26,6 +26,20 @@ maak migrate
 
 ----------------------------------
 
+* v1.27.0 (2026-12-13)
+
+** Changed
+
+- **A project has an owner now, and is shared with teams.** The audience a project names answers "who may read this"; it never answered "whose is it", which is the question a reader with a problem in front of them asks. A project now names an owner -- one account, the person who answers for it -- and is shared with teams rather than with six addresses, so a team is named once and changed once.
+  
+  A team is a name and the accounts in it, made on `/teams`: an operator adds a colleague from the list of accounts this instance has and takes them out the same way. The team's address is its name made safe to type, so a team is linked rather than typed at.
+  
+  **Belonging to a team grants nothing, and the permission model is untouched.** The grants this application checks -- `lucidplan:ticket-create` and the rest -- are still held by an account and still asked for by the guards; the superuser is still whoever holds `lucidplan:modify-permissions`. What ownership and teams decide is who a private thing is *for*: a project with a private backlog is for the people of this instance, as it was, and a fully private project is for the account it names as owner, the members of the teams it names, and an operator who may change who those are.
+  
+  The project form offers both -- an owner, and a checkbox per team -- and a project created by an operator is its owner from the start, so it can be handed on. The card says whose it is and which teams it is shared with, because that is the fact a reader looking for "who do I ask" is after, and it belongs in the card rather than behind the edit page.
+  
+  The suite follows the rule in both directions: the reader's team opens the project it shares and not the one another account owns, and that account opens its own and not the team's. Every project an instance already had keeps its audience and has no owner until one is named -- the migration adds the column and the two tables, and changes nothing else.
+
 * v1.26.0 (2026-12-13)
 
 ** Changed
