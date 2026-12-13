@@ -23,7 +23,7 @@
 (get "/kanban/:project"
      #:mime 'xml
      #:i18n '(cookie "lang")
-     #:cookies '(names x-bewaking-lucidplan lucidplan-ticket-sort)
+     #:cookies #t
      (lambda (rc)
        (define (get)
          (let* ((project-repo (make-sqlite-project-repository rc))
@@ -32,16 +32,11 @@
                 (user-sort (cond
                              ((not (equal? #f
                                            (get-from-qstr rc "sort")))
-                              (:cookies-set! rc
-                                             'lucidplan-ticket-sort
-                                             "lucidplan-ticket-sort"
-                                             (get-from-qstr rc "sort"))
-                              (:cookies-setattr! rc
-                                                 'lucidplan-ticket-sort
-                                                 #:expires 12000000
-                                                 #:path "/"
-                                                 #:secure #t
-                                                 #:http-only #t)
+                              ;; The choice is this reader's, so it is written
+                              ;; on this answer: see `remember-cookie!'.
+                              (remember-cookie! rc "lucidplan-ticket-sort"
+                                                (get-from-qstr rc "sort")
+                                                #:expires 12000000)
                               (get-from-qstr rc "sort"))
                              ((not (equal? #f
                                            (:cookies-value rc

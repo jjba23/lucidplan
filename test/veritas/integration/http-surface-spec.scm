@@ -46,6 +46,15 @@
 (define fixture-reader-password "hunter2")
 (define fixture-reader-name "Fixture Reader")
 
+;; The operator that may manage accounts, the account that changes its own
+;; password, and the one an operator closes.  They are separate accounts on
+;; purpose: a reading that changes an account must not change the account
+;; another reading signs in as.
+(define fixture-operator-email "operator@example.org")
+(define fixture-hobby-email "hobby@example.org")
+(define fixture-temp-email "temp@example.org")
+(define fixture-temp-id "cccccccc-0000-4444-8888-000000000000")
+
 ;;; ====== Asking the server ======
 
 (define (redirect-target location)
@@ -121,6 +130,21 @@ here, and the one handed to the next request."
     (values (response-code response)
             (redirect-target (assq-ref (response-headers response) 'location))
             (session-cookie response))))
+
+(define* (post-form path token body)
+  "Post BODY to PATH with the session TOKEN, and answer `(values status location)'."
+  (receive (response body-out)
+      (http-request (string->uri (string-append base-url path))
+                    #:method 'POST
+                    #:body body
+                    #:headers `((content-type
+                                 application/x-www-form-urlencoded)
+                                (cookie
+                                 . ,(string-append "x-bewaking-lucidplan="
+                                                   (or token ""))))
+                    #:streaming? #f)
+    (values (response-code response)
+            (redirect-target (assq-ref (response-headers response) 'location)))))
 
 (define (page-with-cookie path token)
   "The page PATH as `(status type body)', asked with the session TOKEN."
@@ -225,6 +249,33 @@ here, and the one handed to the next request."
                                     "back to the sign-in page, saying it did not match"
                                     #:expect (or location "")
                                     #:got "login_failed=true"))))
+         (test "a refused sign-in answers with nobody's session"
+               #:shuffle? #f
+               ;; The framework builds one cookie record for a rule when the
+               ;; rule is registered, and hands that same record to every
+               ;; answer the rule gives.  So a route that wrote its session
+               ;; with `:cookies-set!' was answering *every* later request
+               ;; with the last visitor's live token -- including a stranger
+               ;; whose password was wrong.  What is read here is that
+               ;; record: a real sign-in sets a session, and a refused one
+               ;; hands out no session at all.
+               (let ((real (call-with-values
+                               (lambda ()
+                                 (sign-in #:email fixture-reader-email
+                                          #:password fixture-reader-password))
+                             list)))
+                 (assert-true (and (third real) (string? (third real)))
+                              #:name "a real sign-in does set a session")
+                 (call-with-values
+                     (lambda ()
+                       (sign-in #:email "nobody@example.org" #:password "nope"))
+                   (lambda (status location token)
+                     (assert-equal #:name
+                                   "a wrong password goes back to the form"
+                                   #:expect "/login?login_failed=true"
+                                   #:got location)
+                     (assert-false token
+                                   #:name "and answers with no session cookie")))))
          (test "a sign-in mints a session the same server reads back"
                #:shuffle? #f
                ;; The sign-in is the one place a session is written, and every

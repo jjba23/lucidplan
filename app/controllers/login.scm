@@ -53,68 +53,58 @@
                                            #:notices notices))))))
 
 (post "/login"
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (let* ((body (alist-from-url-encoded-body (rc-body rc)))
                (email (assoc-ref body "email"))
                (password (assoc-ref body "password"))
                (user-repo (make-sqlite-user-repository rc))
-               (u (get-user-by-email user-repo email))
-               (get-owner-details (lambda ()
-                                    `((id unquote
+               (u (get-user-by-email user-repo email)))
+          ;; The password is checked before anything is minted.  A refused
+          ;; sign-in used to seal a token for a row it had not found yet, and
+          ;; the answer it sent back was somebody else's session; now there is
+          ;; nothing to answer with until the reader has proved the password.
+          (if (not (password-matches? password u))
+              (redirect-to rc
+                           (string->uri (format #f
+                                         "~a/login?login_failed=true"
+                                         (current-myhost)))
+                           #:status 302)
+              (let* (;; A hash written the old way is replaced with a derived
+                     ;; one on the sign-in that proves the password, which is
+                     ;; the only time this process holds the plaintext.
+                     (_ (upgrade-password-hash! #:rc rc #:user u
+                                                #:password password))
+                     (t (mint-session-token
+                         #:owner `((id unquote
+                                       (assq-ref u
+                                                 'id))
+                                   (email unquote
                                           (assq-ref u
-                                                    'id))
-                                      (email unquote
-                                             (assq-ref u
-                                                       'email))
-                                      (name unquote
-                                            (assq-ref u
-                                                      'username))
-                                      (permissions unquote
-                                                   (eval-string (assq-ref u
-                                                                          'permissions))))))
-               (t (generate-token #:encryption-key encryption-key
-                                  #:signing-key signing-key
-                                  #:get-owner-details get-owner-details)))
-
-          (cond
-            ((password-matches? password u)
-             (begin
-               (:cookies-set! rc
-                              'x-bewaking-lucidplan "x-bewaking-lucidplan" t)
-               (:cookies-setattr! rc
-                                  'x-bewaking-lucidplan
-                                  ;; token is valid for 31 days
-                                  #:expires (* 3600 24 31)
-                                  #:path "/"
-                                  #:secure #t
-                                  #:http-only #t)
-
-               (redirect-to rc
-                            (string->uri (format #f
-                                          "~a/projects?login_succeeded=true"
-                                          (current-myhost)))
-                            #:status 302)))
-            (else (redirect-to rc
-                               (string->uri (format #f
-                                             "~a/login?login_failed=true"
-                                             (current-myhost)))
-                               #:status 302))))))
+                                                    'email))
+                                   (name unquote
+                                         (assq-ref u
+                                                   'username))
+                                   (permissions unquote
+                                                (permissions-from-column
+                                                 (assq-ref u
+                                                           'permissions)))))))
+                ;; The session is written on this answer and no other: see
+                ;; `remember-cookie!'.
+                (remember-cookie! rc session-cookie-name t)
+                (redirect-to rc
+                             (string->uri (format #f
+                                           "~a/projects?login_succeeded=true"
+                                           (current-myhost)))
+                             #:status 302))))))
 
 (get "/logout"
      #:mime 'xml
      #:i18n '(cookie "lang")
-     #:cookies '(names x-bewaking-lucidplan)
+     #:cookies #t
      (lambda (rc)
        (begin
-         (:cookies-set! rc
-                        'x-bewaking-lucidplan "x-bewaking-lucidplan" "")
-         (:cookies-setattr! rc
-                            'x-bewaking-lucidplan
-                            #:expires 1
-                            #:path "/"
-                            #:secure #t
-                            #:http-only #t)
+         (forget-cookie! rc session-cookie-name)
 
          (redirect-to rc
                       (string->uri (format #f "~a/"

@@ -27,7 +27,7 @@
 (get "/projects"
      #:mime 'xml
      #:i18n '(cookie "lang")
-     #:cookies '(names x-bewaking-lucidplan)
+     #:cookies #t
      (lambda (rc)
        (define (get-p)
          (let* ((is-logged-in (:cookies-value rc "x-bewaking-lucidplan"))
@@ -57,7 +57,7 @@
 (get "/projects/new"
      #:mime 'xml
      #:i18n '(cookie "lang")
-     #:cookies '(names x-bewaking-lucidplan)
+     #:cookies #t
      (lambda (rc)
        (define (get-new)
          (let* ((project-repo (make-sqlite-project-repository rc)))
@@ -76,7 +76,7 @@
 
 (post "/projects/delete"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-delete)
           (let* ((body (alist-from-url-encoded-body (rc-body rc)))
@@ -100,7 +100,7 @@
 
 (post "/projects/new"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-new)
           (let* ((body (alist-from-url-encoded-body (rc-body rc)))
@@ -147,7 +147,7 @@
 (get "/projects/id/:human-id/edit"
      #:mime 'xml
      #:i18n '(cookie "lang")
-     #:cookies '(names x-bewaking-lucidplan)
+     #:cookies #t
      (lambda (rc)
        (define (get-edit)
          (let* ((project-repo (make-sqlite-project-repository rc))
@@ -178,7 +178,7 @@
 
 (post "/projects/id/:human-id/edit"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-edit)
           (let* ((body (alist-from-url-encoded-body (rc-body rc)))
@@ -245,7 +245,7 @@
 ;; having already been stored, or not stored at all.
 (post "/projects/id/:human-id/avatar"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (back . error)
           (string->uri (format #f "~a/projects/id/~a/edit~a"
@@ -315,7 +315,7 @@
 
 (post "/projects/id/:human-id/avatar/delete"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-remove)
           (let* ((human-id (params rc "human-id"))

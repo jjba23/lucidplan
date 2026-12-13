@@ -108,17 +108,13 @@
   (:cookies-value rc poker-cookie-name))
 
 (define (remember-seat! rc room-id token)
-  (:cookies-set! rc poker-cookie-symbol poker-cookie-name
-                 (poker-seat-remember (seat-cookie rc) room-id token))
-  (:cookies-setattr! rc poker-cookie-symbol
-                     ;; A meeting is an afternoon, but a table is often left
-                     ;; standing for the next one -- a planning room for a
-                     ;; sprint is opened again the week after -- so the seat
-                     ;; outlives the day it was taken.
-                     #:expires (* 3600 24 30)
-                     #:path "/"
-                     #:secure #t
-                     #:http-only #t))
+  ;; The seat is this browser's, so it is written on this answer: see
+  ;; `remember-cookie!'.  A meeting is an afternoon, but a table is often left
+  ;; standing for the next one -- a planning room for a sprint is opened again
+  ;; the week after -- so the seat outlives the day it was taken.
+  (remember-cookie! rc poker-cookie-name
+                    (poker-seat-remember (seat-cookie rc) room-id token)
+                    #:expires (* 3600 24 30)))
 
 ;; The seat a request is sitting in at ROOM-ID, or #f.
 ;;
@@ -163,7 +159,7 @@
 (get "/poker"
      #:mime 'xml
      #:i18n '(cookie "lang")
-     #:cookies '(names x-bewaking-lucidplan x-lucidplan-poker lang)
+     #:cookies #t
      (lambda (rc)
        (let* ((project-repo (make-sqlite-project-repository rc))
               (room-repo (make-sqlite-poker-room-repository rc)))
@@ -213,7 +209,7 @@
 ;; come first.
 (post "/poker"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan x-lucidplan-poker lang)
+      #:cookies #t
       (lambda (rc)
         (let* ((room-repo (make-sqlite-poker-room-repository rc))
                (item-repo (make-sqlite-poker-item-repository rc))
@@ -289,7 +285,7 @@
 
 (post "/tickets/:project/id/:human-id/planning-table"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (open-for-ticket)
           (let* ((room-repo (make-sqlite-poker-room-repository rc))
@@ -355,7 +351,7 @@
 (get "/poker/:room"
      #:mime 'xml
      #:i18n '(cookie "lang")
-     #:cookies '(names x-bewaking-lucidplan x-lucidplan-poker lang)
+     #:cookies #t
      (lambda (rc)
        (let* ((project-repo (make-sqlite-project-repository rc))
               (room-repo (make-sqlite-poker-room-repository rc))
@@ -561,7 +557,7 @@
 ;; rather than leaving the reader to wonder whether the press did anything.
 (post "/poker/:room/record"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan x-lucidplan-poker lang)
+      #:cookies #t
       (lambda (rc)
         (define (do-record)
           (let* ((room-repo (make-sqlite-poker-room-repository rc))
@@ -732,7 +728,7 @@
 ;; who they are, and nothing needs to.
 (post "/poker/:room/join"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan x-lucidplan-poker lang)
+      #:cookies #t
       (lambda (rc)
         (let* ((room-repo (make-sqlite-poker-room-repository rc))
                (participant-repo (make-sqlite-poker-participant-repository rc))
@@ -770,7 +766,7 @@
 ;; rather than a second card beside the first.
 (post "/poker/:room/vote"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan x-lucidplan-poker lang)
+      #:cookies #t
       (lambda (rc)
         (let* ((room-repo (make-sqlite-poker-room-repository rc))
                (item-repo (make-sqlite-poker-item-repository rc))
@@ -819,7 +815,7 @@
 ;; room can see who moved after the discussion.
 (post "/poker/:room/cards"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan x-lucidplan-poker lang)
+      #:cookies #t
       (lambda (rc)
         (let* ((room-repo (make-sqlite-poker-room-repository rc))
                (item-repo (make-sqlite-poker-item-repository rc))
@@ -849,7 +845,7 @@
 ;; just took the trouble to choose would be the ones thrown away.
 (post "/poker/:room/next"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan x-lucidplan-poker lang)
+      #:cookies #t
       (lambda (rc)
         (let* ((room-repo (make-sqlite-poker-room-repository rc))
                (item-repo (make-sqlite-poker-item-repository rc))
@@ -884,7 +880,7 @@
 ;; kept any of it.
 (post "/poker/:room/close"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan x-lucidplan-poker lang)
+      #:cookies #t
       (lambda (rc)
         (let* ((room-repo (make-sqlite-poker-room-repository rc))
                (participant-repo (make-sqlite-poker-participant-repository rc))

@@ -27,7 +27,7 @@
 (get "/"
      #:mime 'xml
      #:i18n '(cookie "lang")
-     #:cookies '(names x-bewaking-lucidplan lang)
+     #:cookies #t
      (lambda (rc)
        (let* ((project-repo (make-sqlite-project-repository rc))
               (proj (get-projects project-repo)))
@@ -45,7 +45,7 @@
 (get "/about"
      #:mime 'xml
      #:i18n '(cookie "lang")
-     #:cookies '(names x-bewaking-lucidplan lang)
+     #:cookies #t
      (lambda (rc)
        (let* ((project-repo (make-sqlite-project-repository rc))
               (proj (get-projects project-repo)))

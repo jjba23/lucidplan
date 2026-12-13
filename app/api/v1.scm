@@ -62,29 +62,32 @@
                (email (assoc-ref body "email"))
                (password (assoc-ref body "password"))
                (user-repo (make-sqlite-user-repository rc))
-               (u (get-user-by-email user-repo email))
-               (get-owner-details (lambda ()
-                                    `((id unquote
-                                          (assoc-ref u
-                                                     'id))
-                                      (email unquote
-                                             (assoc-ref u
-                                                        'email))
-                                      (name unquote
-                                            (assoc-ref u
-                                                       'username))
-                                      (permissions unquote
-                                                   (eval-string (assoc-ref u
-                                                                           'permissions))))))
-               (t (generate-token #:encryption-key encryption-key
-                                  #:signing-key signing-key
-                                  #:get-owner-details get-owner-details)))
-
-          (cond
-            ((password-matches? password u)
-             (response-emit ""
-                            #:status 204
-                            #:headers `((x-bewaking-lucidplan unquote t))))
-            (else (response-emit '((error . "invalid credentials, could not make token"))
-                                 #:status 401
-                                 #:headers '()))))))
+               (u (get-user-by-email user-repo email)))
+          ;; A token exists only for a password that matched: the answer *is*
+          ;; the session, so there is nothing to seal before the check and
+          ;; nothing to hand back when it fails.
+          (if (not (password-matches? password u))
+              (response-emit '((error . "invalid credentials, could not make token"))
+                             #:status 401
+                             #:headers '())
+              (let* (;; The same upgrade the sign-in form makes, on the same
+                     ;; proof of the password.
+                     (_ (upgrade-password-hash! #:rc rc #:user u
+                                                #:password password))
+                     (t (mint-session-token
+                         #:owner `((id unquote
+                                       (assq-ref u
+                                                 'id))
+                                   (email unquote
+                                          (assq-ref u
+                                                    'email))
+                                   (name unquote
+                                         (assq-ref u
+                                                   'username))
+                                   (permissions unquote
+                                                (permissions-from-column
+                                                 (assq-ref u
+                                                           'permissions)))))))
+                (response-emit ""
+                               #:status 204
+                               #:headers `((x-bewaking-lucidplan unquote t))))))))

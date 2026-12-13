@@ -58,7 +58,7 @@
 (get "/epics/:project"
      #:mime 'xml
      #:i18n '(cookie "lang")
-     #:cookies '(names x-bewaking-lucidplan)
+     #:cookies #t
      (lambda (rc)
        (let* ((human-id (params rc "project"))
               (project-repo (make-sqlite-project-repository rc))
@@ -90,7 +90,7 @@
 (get "/epics/:project/new"
      #:mime 'xml
      #:i18n '(cookie "lang")
-     #:cookies '(names x-bewaking-lucidplan)
+     #:cookies #t
      (lambda (rc)
        (define (get-new)
          (let* ((human-id (params rc "project"))
@@ -113,7 +113,7 @@
 (get "/epics/:project/id/:human-id/edit"
      #:mime 'xml
      #:i18n '(cookie "lang")
-     #:cookies '(names x-bewaking-lucidplan)
+     #:cookies #t
      (lambda (rc)
        (define (get-edit)
          (let* ((human-id (params rc "project"))
@@ -160,7 +160,7 @@
 
 (post "/epics/:project/new"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-new)
           (let* ((human-id (params rc "project"))
@@ -199,7 +199,7 @@
 
 (post "/epics/:project/id/:human-id/edit"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-edit)
           (let* ((human-id (params rc "project"))
@@ -242,7 +242,7 @@
 ;; gives them another one.
 (post "/epics/:project/delete"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-delete)
           (let* ((human-id (params rc "project"))

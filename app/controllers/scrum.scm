@@ -107,7 +107,7 @@
 (get "/projects/:project/sprints"
      #:mime 'xml
      #:i18n '(cookie "lang")
-     #:cookies '(names x-bewaking-lucidplan)
+     #:cookies #t
      (lambda (rc)
        (let* ((project-repo (make-sqlite-project-repository rc))
               (sprint-repo (make-sqlite-sprint-repository rc))
@@ -145,7 +145,7 @@
 
 (post "/projects/:project/sprints"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-create)
           (let* ((project-repo (make-sqlite-project-repository rc))
@@ -204,7 +204,7 @@
 (get "/projects/:project/sprints/:sprint-id"
      #:mime 'xml
      #:i18n '(cookie "lang")
-     #:cookies '(names x-bewaking-lucidplan)
+     #:cookies #t
      (lambda (rc)
        (let* ((project-repo (make-sqlite-project-repository rc))
               (sprint-repo (make-sqlite-sprint-repository rc))
@@ -285,7 +285,7 @@
 ;; sprint it names has to be this project's.
 (post "/projects/:project/sprints/:sprint-id/status"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-status)
           (let* ((project-repo (make-sqlite-project-repository rc))
@@ -340,7 +340,7 @@
 ;; at something no page can show.
 (post "/projects/:project/sprints/:sprint-id/delete"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-delete)
           (let* ((project-repo (make-sqlite-project-repository rc))
@@ -374,7 +374,7 @@
 ;; untouched: only the sprint moved.
 (post "/projects/:project/sprints/:sprint-id/tickets"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-assign)
           (let* ((project-repo (make-sqlite-project-repository rc))
@@ -463,7 +463,7 @@
 (get "/projects/:project/milestones"
      #:mime 'xml
      #:i18n '(cookie "lang")
-     #:cookies '(names x-bewaking-lucidplan)
+     #:cookies #t
      (lambda (rc)
        (let* ((project-repo (make-sqlite-project-repository rc))
               (milestone-repo (make-sqlite-milestone-repository rc))
@@ -502,7 +502,7 @@
 
 (post "/projects/:project/milestones"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-create)
           (let* ((project-repo (make-sqlite-project-repository rc))
@@ -550,7 +550,7 @@
 ;; withdrawing the promise does not withdraw the work.
 (post "/projects/:project/milestones/:milestone-id/delete"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-delete)
           (let* ((project-repo (make-sqlite-project-repository rc))

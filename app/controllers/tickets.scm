@@ -308,16 +308,9 @@ history entry that says somebody is better than one that fails to render."
                 (user-sort (cond
                              ((not (equal? #f
                                            (get-from-qstr rc "sort")))
-                              (:cookies-set! rc
-                                             'lucidplan-ticket-sort
-                                             "lucidplan-ticket-sort"
-                                             (get-from-qstr rc "sort"))
-                              (:cookies-setattr! rc
-                                                 'lucidplan-ticket-sort
-                                                 #:expires 12000000
-                                                 #:path "/"
-                                                 #:secure #t
-                                                 #:http-only #t)
+                              (remember-cookie! rc "lucidplan-ticket-sort"
+                                                (get-from-qstr rc "sort")
+                                                #:expires 12000000)
                               (get-from-qstr rc "sort"))
                              ((not (equal? #f
                                            (:cookies-value rc
@@ -327,16 +320,9 @@ history entry that says somebody is better than one that fails to render."
                 (with-done (cond
                              ((not (equal? #f
                                            (get-from-qstr rc "with-done")))
-                              (:cookies-set! rc
-                                             'lucidplan-show-done
-                                             "lucidplan-show-done"
-                                             (get-from-qstr rc "with-done"))
-                              (:cookies-setattr! rc
-                                                 'lucidplan-show-done
-                                                 #:expires 12000000
-                                                 #:path "/"
-                                                 #:secure #t
-                                                 #:http-only #t)
+                              (remember-cookie! rc "lucidplan-show-done"
+                                                (get-from-qstr rc "with-done")
+                                                #:expires 12000000)
                               (equal? (get-from-qstr rc "with-done") "true"))
                              ((not (equal? #f
                                            (:cookies-value rc
@@ -348,17 +334,9 @@ history entry that says somebody is better than one that fails to render."
                                  ((not (equal? #f
                                                (get-from-qstr rc
                                                               "with-rejected")))
-                                  (:cookies-set! rc
-                                                 'lucidplan-show-rejected
-                                                 "lucidplan-show-rejected"
-                                                 (get-from-qstr rc
-                                                  "with-rejected"))
-                                  (:cookies-setattr! rc
-                                                     'lucidplan-show-rejected
-                                                     #:expires 12000000
-                                                     #:path "/"
-                                                     #:secure #t
-                                                     #:http-only #t)
+                                  (remember-cookie! rc "lucidplan-show-rejected"
+                                                    (get-from-qstr rc "with-rejected")
+                                                    #:expires 12000000)
                                   (equal? (get-from-qstr rc "with-rejected")
                                           "true"))
                                  ((not (equal? #f
@@ -484,7 +462,7 @@ history entry that says somebody is better than one that fails to render."
 (get "/tickets/:project/new"
      #:mime 'xml
      #:i18n '(cookie "lang")
-     #:cookies '(names x-bewaking-lucidplan)
+     #:cookies #t
      (lambda (rc)
        (define (get-new)
          (let* ((project-repo (make-sqlite-project-repository rc))
@@ -512,7 +490,7 @@ history entry that says somebody is better than one that fails to render."
 
 (post "/tickets/:project/delete"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-delete)
           (let* ((body (alist-from-url-encoded-body (rc-body rc)))
@@ -548,7 +526,7 @@ history entry that says somebody is better than one that fails to render."
 
 (post "/tickets/:project/new"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-new)
           (let* ((project-repo (make-sqlite-project-repository rc))
@@ -675,7 +653,7 @@ history entry that says somebody is better than one that fails to render."
 (get "/tickets/:project/id/:human-id/edit"
      #:mime 'xml
      #:i18n '(cookie "lang")
-     #:cookies '(names x-bewaking-lucidplan)
+     #:cookies #t
      (lambda (rc)
        (define (get-edit)
          (let* ((project-repo (make-sqlite-project-repository rc))
@@ -721,7 +699,7 @@ history entry that says somebody is better than one that fails to render."
 (post "/tickets/:project/reorder"
       #:mime 'json
       #:from-post 'json
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-reorder)
           (let* ((proj (params rc "project"))
@@ -785,7 +763,7 @@ history entry that says somebody is better than one that fails to render."
 (post "/tickets/:project/id/:human-id/status"
       #:mime 'json
       #:from-post 'json
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-re-status)
           (let* ((proj (params rc "project"))
@@ -854,7 +832,7 @@ history entry that says somebody is better than one that fails to render."
 (post "/tickets/:project/id/:human-id/field"
       #:mime 'json
       #:from-post 'json
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-field-change)
           (let* ((proj (params rc "project"))
@@ -988,7 +966,7 @@ history entry that says somebody is better than one that fails to render."
 
 (post "/tickets/:project/id/:human-id/edit"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-edit)
           (let* ((ticket-repo (make-sqlite-ticket-repository rc))
@@ -1149,7 +1127,7 @@ history entry that says somebody is better than one that fails to render."
 ;; rather than a node the page can never reach.
 (post "/tickets/:project/id/:human-id/comments"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-comment)
           (let* ((proj (params rc "project"))
@@ -1222,7 +1200,7 @@ history entry that says somebody is better than one that fails to render."
 ;; a thread still has to be moderatable, and the trail records who did it.
 (post "/tickets/:project/id/:human-id/comments/:comment-id/delete"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-remove-comment)
           (let* ((proj (params rc "project"))
@@ -1305,7 +1283,7 @@ history entry that says somebody is better than one that fails to render."
 ;; the database is already written by the time it is sent.
 (post "/tickets/:project/id/:human-id/attachments"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (back . error)
           (string->uri (format #f "~a/tickets/~a/id/~a~a"
@@ -1433,7 +1411,7 @@ history entry that says somebody is better than one that fails to render."
 
 (post "/tickets/:project/id/:human-id/attachments/:attachment-id/delete"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-remove-attachment)
           (let* ((proj (params rc "project"))
@@ -1501,7 +1479,7 @@ history entry that says somebody is better than one that fails to render."
 ;; and the backlog can order by when a ticket last changed.
 (post "/tickets/:project/bulk"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-bulk)
           (let* ((human-id (params rc "project"))
@@ -1632,7 +1610,7 @@ history entry that says somebody is better than one that fails to render."
 
 (post "/tickets/:project/filters/new"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-save)
           (let* ((human-id (params rc "project"))
@@ -1673,7 +1651,7 @@ history entry that says somebody is better than one that fails to render."
 
 (post "/tickets/:project/filters/delete"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-remove)
           (let* ((human-id (params rc "project"))
@@ -1794,7 +1772,7 @@ history entry that says somebody is better than one that fails to render."
 ;; what somebody said, and what a reader is shown is that text as text.
 (post "/tickets/:project/id/:human-id/time"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-log-time)
           (let* ((proj (params rc "project"))
@@ -1867,7 +1845,7 @@ history entry that says somebody is better than one that fails to render."
 ;; once that person left -- and the trail records who did it.
 (post "/tickets/:project/id/:human-id/time/:entry-id/delete"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-remove-time)
           (let* ((proj (params rc "project"))
@@ -1942,7 +1920,7 @@ history entry that says somebody is better than one that fails to render."
 ;; what is true now could not answer.
 (post "/tickets/:project/id/:human-id/planning"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-plan)
           (let* ((proj (params rc "project"))
@@ -2084,7 +2062,7 @@ history entry that says somebody is better than one that fails to render."
 ;; they are.
 (post "/tickets/:project/id/:human-id/revisions/:version/restore"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-restore)
           (let* ((proj (params rc "project"))
@@ -2184,7 +2162,7 @@ history entry that says somebody is better than one that fails to render."
 ;; ticket by its internal id and is read that way.
 (post "/tickets/:project/id/:human-id/move"
       #:mime 'xml
-      #:cookies '(names x-bewaking-lucidplan)
+      #:cookies #t
       (lambda (rc)
         (define (do-move)
           (let* ((source (params rc "project"))
@@ -2265,7 +2243,7 @@ history entry that says somebody is better than one that fails to render."
 (get "/tickets/:project/id/:human-id"
      #:mime 'xml
      #:i18n '(cookie "lang")
-     #:cookies '(names x-bewaking-lucidplan)
+     #:cookies #t
      (lambda (rc)
        (define (get-single)
          (let* ((project-repo (make-sqlite-project-repository rc))

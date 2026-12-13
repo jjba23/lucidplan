@@ -7,6 +7,7 @@
 
 (import (ice-9 string-fun)
         (kracht prelude)
+        (lucidplan auth)
         (lucidplan html))
 
 ;; A reader's preferences are not session state -- they are what the reader
@@ -19,7 +20,7 @@
 ;; a request to render the whole application in a language that does not
 ;; exist.
 (post "/preferences/locale"
-      #:cookies '(names lang)
+      #:cookies #t
       (lambda (rc)
         (let* ((body (alist-from-url-encoded-body (rc-body rc)))
                (user-lang (assoc-ref body "user-lang"))
@@ -35,14 +36,10 @@
                            return-to "/")))
           (when (assoc user-lang
                        (lucidplan-locales))
-            (:cookies-set! rc
-                           'lang "lang" user-lang)
-            (:cookies-setattr! rc
-                               'lang
-                               #:expires (* 3600 24 365)
-                               #:path "/"
-                               #:secure #t
-                               #:http-only #t))
+            ;; The choice is this reader's, so it is written on this answer:
+            ;; see `remember-cookie!' in `(lucidplan auth)'.
+            (remember-cookie! rc "lang" user-lang
+                              #:expires (* 3600 24 365)))
           ;; The reader is sent back to the page the choice was made on,
           ;; which is where a language change is easiest to read.  The
           ;; framework turns the path into an absolute address on the
