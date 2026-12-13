@@ -15,7 +15,7 @@ LucidPlan is a project management for teams of all sizes and jobs.
 
 It's a flexible system made to simplify everyone's life, accessbile to all kinds of users.
 
-If you like my work, please support me by [[https://bmc.link/jjbigorra][buying me a cup of coffee ☕]] so I can continue with a lot of motivation.
+If you like my work, please support me by [[https://bmc.link/jjbigorra][buying me a cup of coffee ???]] so I can continue with a lot of motivation.
 
 ---------------------------
 
@@ -25,6 +25,16 @@ maak migrate
 #+end_src
 
 ----------------------------------
+
+* v1.24.0 (2026-12-13)
+
+** Changed
+
+- LucidPlan's sessions are BWK5 envelopes now.  The channel pin moves to jointhefreeworld 2.0.21, which carries bewaking 3.0.1, and the session format moves with it: the header still names the key id and the two stamps, and the body is the payload sealed under a key derived from each of the two secrets in `env.scm`, garbled three times, written in unpadded base64url, and authenticated whole by the outer cipher's tag.  A session cookie is smaller than it was, since a base64url body is two thirds of the hexadecimal one it replaces, and nothing in the application had to change to read it: the same four calls mint and open it, and the guards already answered an unreadable cookie with the sign-in page.
+  
+  Two things a deployment will notice, and both are in the manual.  A session minted by an earlier LucidPlan no longer opens, because the reader refuses a version it does not know rather than falling back to the one it does: an upgraded instance signs its readers in again once, which is the whole of the migration, since a session lives in the reader's cookie and not in the database.  And bewaking 3 refuses to seal with a key pair the format calls unsafe -- under PBKDF2 each of `encryption-key` and `signing-key` must be at least 32 bytes, and the two must differ -- so a deployment whose keys are shorter, or the same key twice, finds signing in refused with the reason in the log, and the `env.scm` example now says the rule beside the two UUIDs it already recommended.
+  
+  The move is pinned at both levels the session lives on.  A unit spec mints a session the way a sign-in does and reads the envelope version, the owner and the permissions back out of it, and reads a token sealed under other keys and one in the old format as no session rather than as an error.  The integration suite signs in against a running server for the first time -- its fixture gains a reader -- and checks that the cookie the server answers with is a BWK5 envelope and that the page behind the sign-in opens with it.
 
 * v1.23.0 (2026-12-07)
 
@@ -375,7 +385,7 @@ LucidPlan is a project management for teams of all sizes and jobs.
 
 It's a flexible system made to simplify everyone's life, accessbile to all kinds of users.
 
-If you like my work, please support me by [[https://bmc.link/jjbigorra][buying me a cup of coffee ☕]] so I can continue with a lot of motivation.
+If you like my work, please support me by [[https://bmc.link/jjbigorra][buying me a cup of coffee ???]] so I can continue with a lot of motivation.
 
 ---------------------------
 
