@@ -46,13 +46,13 @@
                                                            shadow-sm)
                                                          recessed-classes)))
                                (method "POST"))
-                            ,(input #:label (G_ "email")
+                            ,(field #:label (G_ "email")
                                     #:name "email"
                                     #:type 'email
                                     #:value ""
                                     #:autocomplete "email"
                                     #:required #t)
-                            ,(input #:label (G_ "password")
+                            ,(field #:label (G_ "password")
                                     #:name "password"
                                     #:type 'password
                                     #:value ""
@@ -70,7 +70,7 @@
                                                             shadow-sm)
                                                    recessed-classes)))
                                 (method POST))
-                             ,(input #:label (G_ "account to reset (email)")
+                             ,(field #:label (G_ "account to reset (email)")
                                      #:name "email"
                                      #:type 'email
                                      #:value ""

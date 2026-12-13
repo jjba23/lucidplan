@@ -167,37 +167,44 @@
                  #:canonical-path (poker-tables-url)
                  #:is-logged-in is-logged-in
                  #:proj projects
-                 #:body `(div (@ (class ,(mk-class '(px-4 py-4 flex flex-col
-                                                           gap-3))))
-                              (h2 (@ (class ,(mk-class '(text-lg font-bold))))
-                                  ,(G_ "planning poker"))
-                              (p (@ (class ,%muted-face))
-                                 ,(G_
-                                   "a table a team estimates at. Somebody opens one and names what is on it, everybody else takes a seat by typing their name, and each person plays a card; the cards stay face down until the table turns them over. No account is needed for any of it."))
+                 #:body `(div (@ (class ,(mk-class '(px-4 py-8 mx-auto
+                                                           max-w-3xl flex flex-col
+                                                           gap-6))))
+                              ,@(page-heading
+                                 G_
+                                 (G_ "planning poker")
+                                 #:lead
+                                 (G_
+                                  "a table a team estimates at. Somebody opens one and names what is on it, everybody else takes a seat by typing their name, and each person plays a card; the cards stay face down until the table turns them over. No account is needed for any of it."))
                               ;; Opening a table is the one form on this
                               ;; page, and it is open to everybody: the room
                               ;; it makes is the thing that will need a name
                               ;; on it, and there is nothing else to qualify
                               ;; for.
                               (div (@ (class ,%panel-face))
-                                   (h3 ,(G_ "open a table"))
+                                   (h3 (@ (class ,(mk-class '(text-sm font-semibold
+                                                                     uppercase
+                                                                     tracking-wide
+                                                                     text-onyx-500
+                                                                     dark:text-stone-300))))
+                                       ,(G_ "open a table"))
                                    (form (@ (enctype
                                              "application/x-www-form-urlencoded")
                                             (method "POST")
                                             (action ,(poker-tables-url)))
-                                         ,(input #:label (G_ "your name")
+                                         ,(field #:label (G_ "your name")
                                                  #:name "name"
                                                  #:autocomplete "nickname"
                                                  #:required #t)
-                                         ,(input #:label
+                                         ,(field #:label
                                                  (G_ "what this meeting is called")
                                                  #:name "title"
                                                  #:required #t)
-                                         ,(input #:label
+                                         ,(field #:label
                                                  (G_ "the first thing to estimate")
                                                  #:name "asking"
                                                  #:required #t)
-                                         ,(select #:label
+                                         ,(field-select #:label
                                                   (G_ "how the table estimates")
                                                   #:name "deck"
                                                   #:options (map (lambda (one)
@@ -212,7 +219,13 @@
                                                                  decks))
                                          (div (@ (class ,(mk-class '(my-1))))
                                               ,(submit-button (G_ "open it")))))
-                              (h3 ,(G_ "tables you could sit at"))
+                              (h3 (@ (class ,(mk-class '(text-sm font-semibold
+                                                                uppercase
+                                                                tracking-wide
+                                                                text-onyx-500
+                                                                dark:text-stone-300
+                                                                mt-2))))
+                                  ,(G_ "tables you could sit at"))
                               (div (@ (class ,(mk-class '(flex flex-col gap-3))))
                                    ,@(if (pair? rows)
                                          (map (lambda (row)
@@ -239,7 +252,7 @@
         (form (@ (enctype "application/x-www-form-urlencoded")
                  (method "POST")
                  (action ,(format #f "~a/join" (poker-room-url room-id))))
-              ,(input #:label (G_ "your name")
+              ,(field #:label (G_ "your name")
                       #:name "name"
                       #:autocomplete "nickname"
                       #:required #t)
@@ -559,7 +572,7 @@
                                         (action ,(format #f "~a/next"
                                                          (poker-room-url
                                                           room-id))))
-                                     ,(input #:label (G_ "what to estimate next")
+                                     ,(field #:label (G_ "what to estimate next")
                                              #:name "title"
                                              #:required #t)
                                      (div (@ (class ,(mk-class '(my-1))))
@@ -629,7 +642,7 @@
                                                        (action ,(format #f "~a/record"
                                                                         (poker-room-url
                                                                          room-id))))
-                                                    ,(select #:label
+                                                    ,(field-select #:label
                                                              (G_
                                                               "which project")
                                                              #:name "project"
@@ -644,7 +657,7 @@
                                                                              one
                                                                              'title)))
                                                                   projects))
-                                                    ,(input #:label
+                                                    ,(field #:label
                                                             (G_
                                                              "the ticket's number in that project")
                                                             #:name "number"

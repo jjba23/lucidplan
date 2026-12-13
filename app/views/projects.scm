@@ -515,19 +515,19 @@ that the letter is still there to be seen while the picture is on its way."
                                              "application/x-www-form-urlencoded")
                                             (method "POST")
                                             (action ,action))
-                                         ,(input #:label (G_ "title")
+                                         ,(field #:label (G_ "title")
                                                  #:name 'title
                                                  #:value title
                                                  #:required #t)
-                                         ,(input #:label (G_ "human id")
+                                         ,(field #:label (G_ "human id")
                                                  #:name 'human-id
                                                  #:value human-id
                                                  #:required #t)
-                                         ,(input #:label (G_ "homepage url")
+                                         ,(field #:label (G_ "homepage url")
                                                  #:name 'url
                                                  #:value (uri-decode url)
                                                  #:required #f)
-                                         ,(input #:label (G_
+                                         ,(field #:label (G_
                                                           "version control url")
                                                  #:name 'vcs-url
                                                  #:value (uri-decode vcs-url)

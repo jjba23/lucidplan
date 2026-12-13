@@ -485,7 +485,7 @@ draw -- and a chart of nothing is worse than a sentence saying so."
                                                     (class ,(mk-class '(flex
                                                                         flex-col
                                                                         gap-2))))
-                                                 ,(input #:label (G_ "what it is called")
+                                                 ,(field #:label (G_ "what it is called")
                                                          #:name "title"
                                                          #:required #t)
                                                  ,(textarea #:label (G_ "what it is for")
@@ -835,7 +835,7 @@ draw -- and a chart of nothing is worse than a sentence saying so."
                                                     (class ,(mk-class '(flex
                                                                         flex-col
                                                                         gap-2))))
-                                                 ,(input #:label (G_ "what it is")
+                                                 ,(field #:label (G_ "what it is")
                                                          #:name "title"
                                                          #:required #t)
                                                  ,(textarea #:label (G_ "what it means")

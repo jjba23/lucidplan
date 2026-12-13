@@ -76,6 +76,12 @@
                 (G_ "invited")
                 (G_ "active")))))
 
+(define (pane-heading G_ text)
+  "The name of a pane: small, spaced, and quieter than the page's own title."
+  `(h3 (@ (class ,(mk-class '(text-sm font-semibold uppercase tracking-wide
+                                    text-onyx-500 dark:text-stone-300))))
+       ,text))
+
 (define* (me-page G_
                   #:key is-logged-in
                   token
@@ -91,12 +97,12 @@
                    #:canonical-path "/me"
                    #:proj projects
                    #:is-logged-in is-logged-in
-                   #:body `(div (@ (class ,(mk-class '(px-4 py-6 flex flex-col
-                                                              gap-8 max-w-4xl))))
+                   #:body `(div (@ (class ,(mk-class '(px-4 py-8 mx-auto
+                                                              max-w-3xl flex
+                                                              flex-col gap-6))))
                                 ;; What just happened, above everything: a
                                 ;; password that was changed or a change that
-                                ;; was refused is the reason this page is
-                                ;; being read.
+                                ;; was refused is the reason this page is here.
                                 ,@(if changed?
                                       (list (notice-node
                                              (G_ "your password was changed, and this session was renewed with it")))
@@ -104,122 +110,129 @@
                                 ,@(if error
                                       (list (notice-node error #:alert? #t))
                                       '())
-                                ;; -- who this is --
-                                (section (@ (class ,(mk-class '(flex flex-col
-                                                                     gap-3))))
-                                         (div (@ (class ,(mk-class '(flex flex-row
-                                                                          flex-wrap
-                                                                          items-center
-                                                                          gap-3))))
-                                              ,(h2 (assq-ref user 'username))
-                                              ,(account-state-chip G_ user))
-                                         (div (@ (class ,(mk-class '(flex flex-row
-                                                                          flex-wrap
-                                                                          items-center
-                                                                          gap-2))))
-                                              ,(em (G_ "email:"))
+                                ,@(page-heading
+                                   G_
+                                   (assq-ref user 'username)
+                                   #:trailing (account-state-chip G_ user))
+                                ;; -- the account, in one glance --
+                                (section (@ (class ,(mk-class (append
+                                                               (list 'flex
+                                                                     'flex-col
+                                                                     'gap-4
+                                                                     'p-6
+                                                                     'rounded-2xl
+                                                                     'border-2
+                                                                     'border-stone-500/25
+                                                                     'dark:border-onyx-100/25
+                                                                     'shadow-sm)
+                                                               frosted-tint-classes))))
+                                         (div (@ (class ,(mk-class '(flex flex-col
+                                                                          gap-1))))
+                                              ,(em (G_ "email")
+                                                   #:size '(text-sm))
                                               ,(mono (assq-ref user 'email)
-                                                     #:size '(text-sm)))
-                                         (div (@ (class ,(mk-class '(flex flex-row
-                                                                          flex-wrap
-                                                                          items-center
-                                                                          gap-2))))
-                                              ,(em (G_ "my unique id:"))
+                                                     #:size '(text-md)))
+                                         (div (@ (class ,(mk-class '(flex flex-col
+                                                                          gap-1))))
+                                              ,(em (G_ "account id")
+                                                   #:size '(text-sm))
                                               ,(mono (assq-ref user 'id)
                                                      #:size '(text-sm)))
                                          ,@(if expiry
-                                               (list (p (format #f
-                                                                "~a: ~a (~a)"
-                                                                (G_ "signed in until")
-                                                                (strftime "%c"
-                                                                          (localtime expiry))
-                                                                (format #f "~a ~a"
-                                                                        (humanise-seconds
-                                                                         (token-remaining-seconds
-                                                                          #:token token))
-                                                                        (G_ "left")))
-                                                       #:size '(text-sm)))
+                                               (list `(div (@ (class ,(mk-class
+                                                                       '(flex
+                                                                         flex-row
+                                                                         flex-wrap
+                                                                         items-baseline
+                                                                         gap-2))))
+                                                           ,(em (G_ "signed in until")
+                                                                #:size '(text-sm))
+                                                           ,(p (format #f
+                                                                       "~a (~a ~a)"
+                                                                       (strftime
+                                                                        "%c"
+                                                                        (localtime
+                                                                         expiry))
+                                                                       (humanise-seconds
+                                                                        (token-remaining-seconds
+                                                                         #:token
+                                                                         token))
+                                                                       (G_ "left"))
+                                                               #:size '(text-sm))))
                                                '()))
                                 ;; -- what this account may do --
-                                (section (@ (class ,(mk-class '(flex flex-col
-                                                                     gap-3))))
-                                         ,(sub-h3 (G_ "what this account may do"))
+                                (section (@ (class ,(mk-class '(flex flex-col gap-3))))
+                                         ,(pane-heading G_
+                                                        (G_
+                                                         "what this account may do"))
                                          ,(permission-chips G_ permissions)
                                          ,(p (G_
                                               "an administrator can change these on the user management page; the change reaches this session on your next request, so signing in again is not needed")
                                             #:size '(text-sm)))
                                 ;; -- the password --
-                                (section (@ (class ,(mk-class '(flex flex-col
-                                                                     gap-3))))
-                                         ,(sub-h3 (G_ "your password"))
+                                (section (@ (class ,(mk-class '(flex flex-col gap-3))))
+                                         ,(pane-heading G_ (G_ "your password"))
                                          ,(p (G_
-                                              "change it here: the form asks for the password you have now, because holding a session is not the same as knowing what protects it")
+                                              "the form asks for the password you have now, because holding a session is not the same as knowing what protects it")
                                             #:size '(text-sm))
                                          (form (@ (method POST)
                                                   (action "/me/password"))
-                                               (div (@ (class ,(mk-class '(flex
-                                                                           flex-col
-                                                                           gap-3
-                                                                           max-w-prose))))
-                                                    ,(input #:label (G_
-                                                                     "current password")
-                                                            #:name
-                                                            "current-password"
+                                               ,(field #:label (G_
+                                                                "current password")
+                                                       #:name "current-password"
+                                                       #:value ""
+                                                       #:type 'password
+                                                       #:autocomplete
+                                                       "current-password"
+                                                       #:required #t)
+                                               ;; The meter reads the field it
+                                               ;; wraps and says how strong the
+                                               ;; new password is by the same
+                                               ;; measure the server enforces.
+                                               (div (@ (data-password-strength
+                                                        "")
+                                                       (data-min-score
+                                                        ,(number->string
+                                                          (config-ref
+                                                           'password-min-score)))
+                                                       (data-strength-label-0
+                                                        ,(G_ "very weak"))
+                                                       (data-strength-label-1
+                                                        ,(G_ "weak"))
+                                                       (data-strength-label-2
+                                                        ,(G_ "fair"))
+                                                       (data-strength-label-3
+                                                        ,(G_ "strong"))
+                                                       (data-strength-label-4
+                                                        ,(G_ "very strong"))
+                                                       (data-strength-hint
+                                                        ,(G_
+                                                          "aim for 12 or more characters, mixing words, upper and lower case, digits and symbols")))
+                                                    ,(field #:label (G_
+                                                                     "new password")
+                                                            #:name "new-password"
                                                             #:value ""
                                                             #:type 'password
                                                             #:autocomplete
-                                                            "current-password"
+                                                            "new-password"
                                                             #:required #t)
-                                                    ;; The meter reads the
-                                                    ;; field it wraps and says
-                                                    ;; how strong the new
-                                                    ;; password is by the same
-                                                    ;; measure the server
-                                                    ;; enforces.
-                                                    (div (@ (data-password-strength
-                                                             "")
-                                                            (data-min-score
-                                                             ,(number->string
-                                                               (config-ref
-                                                                'password-min-score)))
-                                                            (data-strength-label-0
-                                                             ,(G_ "very weak"))
-                                                            (data-strength-label-1
-                                                             ,(G_ "weak"))
-                                                            (data-strength-label-2
-                                                             ,(G_ "fair"))
-                                                            (data-strength-label-3
-                                                             ,(G_ "strong"))
-                                                            (data-strength-label-4
-                                                             ,(G_ "very strong"))
-                                                            (data-strength-hint
-                                                             ,(G_
-                                                               "aim for 12 or more characters, mixing words, upper and lower case, digits and symbols")))
-                                                         ,(input #:label (G_
-                                                                          "new password")
-                                                                 #:name
-                                                                 "new-password"
-                                                                 #:value ""
-                                                                 #:type 'password
-                                                                 #:autocomplete
-                                                                 "new-password"
-                                                                 #:required #t)
-                                                         ,(input #:label (G_
-                                                                          "confirm password")
-                                                                 #:name
-                                                                 "confirm-password"
-                                                                 #:value ""
-                                                                 #:type 'password
-                                                                 #:autocomplete
-                                                                 "new-password"
-                                                                 #:required #t))
-                                                    (div ,(submit-button (G_
-                                                                          "change password"))))))
+                                                    ,(field #:label (G_
+                                                                     "confirm password")
+                                                            #:name
+                                                            "confirm-password"
+                                                            #:value ""
+                                                            #:type 'password
+                                                            #:autocomplete
+                                                            "new-password"
+                                                            #:required #t))
+                                               ,(submit-button (G_
+                                                                "change password"))))
                                 ;; -- the ways out of here --
                                 (div (@ (class ,(mk-class '(flex flex-row
                                                                      flex-wrap
                                                                      gap-3
-                                                                     items-center))))
+                                                                     items-center
+                                                                     pt-2))))
                                      ,@(if can-manage?
                                            (list `(a (@ (href "/users/manage"))
                                                      ,(icon-button
@@ -309,20 +322,19 @@ three things that can be done to it."
                  #:canonical-path "/users/manage"
                  #:proj projects
                  #:is-logged-in #t
-                 #:body `(div (@ (class ,(mk-class '(px-4 py-6 flex flex-col
-                                                            gap-6 max-w-4xl))))
-                              (div (@ (class ,(mk-class '(flex flex-row
-                                                               flex-wrap
-                                                               items-center
-                                                               justify-between
-                                                               gap-4))))
-                                   ,(h2 (G_ "User management"))
-                                   (a (@ (href "/users/new"))
-                                      ,(icon-button #:icon 'user-plus
-                                                    #:content (G_ "new user"))))
-                              ,(p (G_
-                                   "an account is created by an operator and claimed by its owner: the invite below is a link to set a password, and the same link is what a reader who forgot theirs asks for")
-                                  #:size '(text-sm))
+                 #:body `(div (@ (class ,(mk-class '(px-4 py-8 mx-auto
+                                                            max-w-3xl flex flex-col
+                                                            gap-6))))
+                              ,@(page-heading
+                                 G_
+                                 (G_ "User management")
+                                 #:lead
+                                 (G_
+                                  "an account is created by an operator and claimed by its owner: the invite below is a link to set a password, and the same link is what a reader who forgot theirs asks for")
+                                 #:trailing
+                                 `(a (@ (href "/users/new"))
+                                     ,(icon-button #:icon 'user-plus
+                                                   #:content (G_ "new user"))))
                               ,@(map (lambda (notice)
                                        (notice-node notice))
                                      notices)
@@ -342,12 +354,16 @@ three things that can be done to it."
                  #:canonical-path "/password/reset"
                  #:proj '()
                  #:is-logged-in #f
-                 #:body `((div (@ (class ,(mk-class '(py-6 px-4))))
-                               ,(h2 (G_ "Reset your password"))
-                               ,(sub-h3 (format #f "~a: ~a"
-                                                (G_
-                                                 "perform a password reset for")
-                                                email))
+                 #:body `((div (@ (class ,(mk-class '(px-4 py-8 mx-auto
+                                                             max-w-3xl flex
+                                                             flex-col gap-6))))
+                               ,@(page-heading
+                                  G_
+                                  (G_ "Reset your password")
+                                  #:lead
+                                  (format #f "~a: ~a"
+                                          (G_ "perform a password reset for")
+                                          email))
                                ;; A refused reset -- a mistyped confirmation
                                ;; or a password that is too weak -- comes
                                ;; back here with the reason, above the form.
@@ -401,7 +417,7 @@ three things that can be done to it."
                                                                            "very strong"))
                                                   (data-strength-hint ,(G_
                                                                         "aim for 12 or more characters, mixing words, upper and lower case, digits and symbols")))
-                                               ,(input #:label (G_
+                                               ,(field #:label (G_
                                                                 "new password")
                                                        #:name "new-password"
                                                        #:value ""
@@ -409,7 +425,7 @@ three things that can be done to it."
                                                        #:autocomplete
                                                        "new-password"
                                                        #:required #t)
-                                               ,(input #:label (G_
+                                               ,(field #:label (G_
                                                                 "confirm password")
                                                        #:name
                                                        "confirm-password"
@@ -459,11 +475,11 @@ three things that can be done to it."
                                                            dark:bg-onyx-900))))
                                     (form (@ (method POST)
                                              (action "/users/new"))
-                                          (div ,(input #:label (G_ "username")
+                                          (div ,(field #:label (G_ "username")
                                                        #:name 'username
                                                        #:autocomplete "off"
                                                        #:required #t))
-                                          (div ,(input #:label (G_ "email")
+                                          (div ,(field #:label (G_ "email")
                                                        #:name 'email
                                                        #:type 'email
                                                        #:autocomplete "email"
@@ -535,12 +551,12 @@ three things that can be done to it."
                                           (input (@ (hidden "")
                                                     (value ,(assq-ref u
                                                                       'id))))
-                                          (div ,(input #:label (G_ "username")
+                                          (div ,(field #:label (G_ "username")
                                                        #:value (assq-ref u
                                                                          'username)
                                                        #:name 'username
                                                        #:required #t))
-                                          (div ,(input #:label (G_ "email")
+                                          (div ,(field #:label (G_ "email")
                                                        #:name 'email
                                                        #:value (assq-ref u
                                                                          'email)

@@ -246,6 +246,104 @@ which is how the front page's language chooser ends up in its title bar."
 ;;; appears under the pointer -- and these are what a view reaches for rather
 ;;; than six copies of the same keyword soup.
 
+;;; ===== A field, and the size it is set at =====
+;;;
+;;; The framework's own field is a label at `text-lg' in a light weight over an
+;;; input that fills whatever it is put in, which reads as a form laid out for a
+;;; poster: the label is the largest thing on a settings page, and an input in a
+;;; wide pane becomes a two-metre line.  The house recipe is the same field with
+;;; the scale a form wants -- a small, medium-weight label, a control that reads
+;;; as one line, and a stack with room between label and control -- and it is
+;;; written once here so every form in the application is the same size.
+
+(define field-stack-classes
+  '(flex flex-col gap-2 my-3))
+
+(define field-label-classes
+  '(text-sm font-medium text-onyx-500 dark:text-stone-300))
+
+(define field-input-classes
+  '(w-full max-w-md px-3 py-2 text-md font-sans rounded-xl
+    border-2 border-stone-500/25 dark:border-onyx-100/25
+    bg-stone-100/75 dark:bg-onyx-700/50
+    text-onyx-500 dark:text-stone-100 shadow-sm
+    transition-colors duration-150
+    focus-visible:outline-2 focus-visible:outline-offset-2
+    outline-jeans-blue-500))
+
+(define* (field #:key label
+                name
+                (id #f)
+                (value "")
+                (placeholder "")
+                (type 'text)
+                (required #f)
+                (autocomplete #f)
+                (help-text #f)
+                (error #f)
+                (input-flex-css field-stack-classes)
+                (label-css field-label-classes)
+                (input-css field-input-classes))
+  "A form field in the house recipe: a small label over a one-line control.
+
+The keyword arguments are the framework's own, so a page can still pass a
+colour, a help text or an error; what this adds is the size, which is not a
+choice a page should have to restate.  See `field-input-classes' for why it is
+written here rather than left to the component."
+  (input #:label label
+         #:name name
+         #:id id
+         #:value value
+         #:placeholder placeholder
+         #:type type
+         #:required required
+         #:autocomplete autocomplete
+         #:help-text help-text
+         #:error error
+         #:input-flex-css input-flex-css
+         #:label-css label-css
+         #:input-css input-css))
+
+(define* (field-select #:key label name options
+                        (on-change #f) (help-text #f) (error #f)
+                        (required #f) (select-flex-css '()))
+  "A dropdown in the house recipe: the field's label, and its own size.
+
+`select' is the framework's, and this is the same reduction `field' makes of
+`input': the label at the size a form wants, and a control that reads as one
+line rather than as the widest thing in the pane."
+  (select #:options options
+          #:name name
+          #:label label
+          #:on-change on-change
+          #:help-text help-text
+          #:error error
+          #:required required
+          #:label-css field-label-classes
+          #:select-classes (append field-input-classes '(cursor-pointer))
+          #:select-flex-css (if (null? select-flex-css)
+                                field-stack-classes
+                                select-flex-css)))
+
+;;; ===== The head of a page =====
+;;; A page a reader works on says what it is in one line and, under it, what it
+;;; is for: one title at one size, one sentence at the size the body is set in,
+;;; and the page's own controls at the far end of the title.  Pages that grew
+;;; their own headers one at a time are what makes an application read as
+;;; several applications, so this is the one they all use.
+
+(define* (page-heading G_ title #:key (lead #f) (trailing #f))
+  "The head of a page: TITLE, an optional LEAD, and TRAILING controls."
+  `((div (@ (class ,(mk-class '(flex flex-col gap-2))))
+         (div (@ (class ,(mk-class '(flex flex-row flex-wrap items-center
+                                          justify-between gap-4))))
+              ,(h2 title #:size '(text-2xl md:text-3xl) #:weight '(font-bold))
+              ,@(if trailing (list trailing) '())))
+    ,@(if lead
+          (list (p lead #:size '(text-md)
+                   #:color '(text-onyx-500 dark:text-stone-300)))
+          '())))
+
 (define* (quiet-link #:key icon label href
                      (ink '(text-onyx-700 dark:text-stone-300)))
   "An action inside a card: the mark, the word, and no plate around them.
@@ -984,6 +1082,9 @@ nothing about going anywhere."
     bar-link
     quiet-link
     quiet-submit
+    field
+    field-select
+    page-heading
     render-page
     asset-href
     emoji-for-ticket-status

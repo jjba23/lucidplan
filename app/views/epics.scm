@@ -330,11 +330,11 @@ carries no link and no button."
                                            "application/x-www-form-urlencoded")
                                           (method "POST")
                                           (action ,action))
-                                       ,(input #:label (G_ "title")
+                                       ,(field #:label (G_ "title")
                                                #:name 'title
                                                #:value title
                                                #:required #t)
-                                       ,(input #:label (G_ "short name")
+                                       ,(field #:label (G_ "short name")
                                                #:name 'human-id
                                                #:value human-id
                                                #:required #t)

@@ -660,7 +660,7 @@ at the first of them."
                                                                       flex-wrap
                                                                       gap-2
                                                                       items-center))))
-                                          ,(select #:label
+                                          ,(field-select #:label
                                                    (G_ "how the table estimates")
                                                    #:label-css '(sr-only)
                                                    #:name "deck"
@@ -1768,7 +1768,7 @@ at the first of them."
                            (div (@ (class ,form-face))
 
                                 ;; Title
-                                ,(input #:label (G_ "title")
+                                ,(field #:label (G_ "title")
                                         #:name "title"
                                         #:value title
                                         #:required #t)
@@ -1791,7 +1791,7 @@ at the first of them."
 
                                 ;; Priority
                                 (div (@ (class ,field-face))
-                                     ,(input #:label (G_ "priority")
+                                     ,(field #:label (G_ "priority")
                                              #:name "priority"
                                              #:required #f
                                              #:type 'number
@@ -1827,7 +1827,7 @@ at the first of them."
                                 ;; be chosen from is a list somebody else
                                 ;; wrote, and the point of a label is that
                                 ;; nobody had to anticipate it.
-                                ,(input #:label (G_ "labels")
+                                ,(field #:label (G_ "labels")
                                         #:name "labels"
                                         #:required #f
                                         #:value (labels-text labels))
@@ -2257,7 +2257,7 @@ run of cards."
                                                                flex-wrap
                                                                gap-2
                                                                items-end))))
-                                   (div ,(input #:label (G_ "how long")
+                                   (div ,(field #:label (G_ "how long")
                                                 #:name "duration"
                                                 #:required #t
                                                 #:placeholder "1h 30m"
