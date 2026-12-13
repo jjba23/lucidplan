@@ -53,3 +53,27 @@ VALUES ('99999999-0000-4444-8888-000000000000',
         '6129507c66a1a64636e076a69846bdf681014f570288a44e3316a6b9606118e8',
         's3salt',
         '`(lucidplan:ticket-create)');
+
+-- Three more, because a reading that changes an account must not change the
+-- account another reading signs in as: an operator that may manage accounts,
+-- an account that changes its own password, and one an operator closes.  The
+-- password and its salt are the same pair as the reader's.
+INSERT INTO "user" (id, username, email, password, salt, permissions)
+VALUES ('aaaaaaaa-0000-4444-8888-000000000000',
+        'Fixture Operator',
+        'operator@example.org',
+        '6129507c66a1a64636e076a69846bdf681014f570288a44e3316a6b9606118e8',
+        's3salt',
+        '`(lucidplan:modify-permissions lucidplan:ticket-create)'),
+       ('bbbbbbbb-0000-4444-8888-000000000000',
+        'Fixture Hobby',
+        'hobby@example.org',
+        '6129507c66a1a64636e076a69846bdf681014f570288a44e3316a6b9606118e8',
+        's3salt',
+        '`(lucidplan:ticket-create)'),
+       ('cccccccc-0000-4444-8888-000000000000',
+        'Fixture Temp',
+        'temp@example.org',
+        '6129507c66a1a64636e076a69846bdf681014f570288a44e3316a6b9606118e8',
+        's3salt',
+        '`(lucidplan:ticket-create)');

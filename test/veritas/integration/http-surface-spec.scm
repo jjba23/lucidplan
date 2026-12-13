@@ -213,6 +213,140 @@ here, and the one handed to the next request."
                                 "and is read on LucidPlan's own page"
                                 #:expect (body-of "/no-route-answers-this")
                                 #:got "there is nothing at this address"))
+         (test "a reader changes their own password"
+               #:shuffle? #f
+               ;; The form asks for the password the reader has now, so the
+               ;; two ways to be refused -- a password they do not hold, and a
+               ;; confirmation that does not match -- are read first, and then
+               ;; the change itself is read by signing in with what it wrote.
+               (let* ((session (call-with-values
+                                   (lambda ()
+                                     (sign-in #:email fixture-hobby-email
+                                              #:password fixture-reader-password))
+                                 list))
+                      (token (third session))
+                      (new "a longer passphrase, 42")
+                      (form (lambda (current password confirm)
+                              (string-append "current-password=" current
+                                             "&new-password=" password
+                                             "&confirm-password=" confirm))))
+                 (call-with-values
+                     (lambda ()
+                       (post-form "/me/password" token
+                                  (form "not-my-password" new new)))
+                   (lambda (status location)
+                     (assert-contains #:name
+                                      "a password the reader does not hold is refused"
+                                      #:expect (or location "")
+                                      #:got "error=current")))
+                 (call-with-values
+                     (lambda ()
+                       (post-form "/me/password" token
+                                  (form fixture-reader-password new "other")))
+                   (lambda (status location)
+                     (assert-contains #:name
+                                      "a confirmation that does not match is refused"
+                                      #:expect (or location "")
+                                      #:got "error=mismatch")))
+                 (call-with-values
+                     (lambda ()
+                       (post-form "/me/password" token
+                                  (form fixture-reader-password new new)))
+                   (lambda (status location)
+                     (assert-contains #:name
+                                      "the password the reader holds is accepted"
+                                      #:expect (or location "")
+                                      #:got "changed=true")))
+                 (call-with-values
+                     (lambda ()
+                       (sign-in #:email fixture-hobby-email #:password new))
+                   (lambda (status location token*)
+                     (assert-equal #:name
+                                   "the new password signs the reader in"
+                                   #:expect "/projects?login_succeeded=true"
+                                   #:got location)))
+                 (call-with-values
+                     (lambda ()
+                       (sign-in #:email fixture-hobby-email
+                                #:password fixture-reader-password))
+                   (lambda (status location token*)
+                     (assert-equal #:name
+                                   "and the password it replaced no longer does"
+                                   #:expect "/login?login_failed=true"
+                                   #:got location)))))
+         (test "an operator does not close or demote their own account"
+               #:shuffle? #f
+               ;; Both would take the operator's own way back into this page
+               ;; away mid-action, so the page refuses them and says why; who
+               ;; else may do it is another operator's decision.
+               (let* ((session (call-with-values
+                                   (lambda ()
+                                     (sign-in #:email fixture-operator-email
+                                              #:password fixture-reader-password))
+                                 list))
+                      (token (third session))
+                      (cookie (string-append "x-bewaking-lucidplan=" token)))
+                 (call-with-values
+                     (lambda ()
+                       (post-form "/users/delete" token
+                                  "id=aaaaaaaa-0000-4444-8888-000000000000"))
+                   (lambda (status location)
+                     (assert-contains #:name
+                                      "closing your own account is refused"
+                                      #:expect (or location "")
+                                      #:got "error=self")))
+                 ;; Still signed in and still an operator, which is what the
+                 ;; refusal is for.
+                 (assert-equal #:name
+                               "the account is still there, and still an operator"
+                               #:expect 200
+                               #:got (car (page-with-cookie "/users/manage"
+                                                            token)))
+                 (call-with-values
+                     (lambda ()
+                       (post-form "/users/edit/aaaaaaaa-0000-4444-8888-000000000000"
+                                  token
+                                  "username=Fixture+Operator&email=operator%40example.org"))
+                   (lambda (status location)
+                     (assert-contains #:name
+                                      "taking the manage grant from yourself is refused"
+                                      #:expect (or location "")
+                                      #:got "error=locked-out")))))
+         (test "a deleted account is signed out at once"
+               #:shuffle? #f
+               ;; The session is a token in the reader's jar, so closing an
+               ;; account has to reach the token too: the guard answers from
+               ;; the account's row, which is what makes a deletion a deletion
+               ;; rather than a request that the reader sign out.
+               (let* ((doomed (call-with-values
+                                  (lambda ()
+                                    (sign-in #:email fixture-temp-email
+                                             #:password fixture-reader-password))
+                                list))
+                      (doomed-token (third doomed))
+                      (session (call-with-values
+                                  (lambda ()
+                                    (sign-in #:email fixture-operator-email
+                                             #:password fixture-reader-password))
+                                list))
+                      (operator-token (third session)))
+                 (assert-equal #:name
+                               "the account is signed in before it is closed"
+                               #:expect 200
+                               #:got (car (page-with-cookie "/me" doomed-token)))
+                 (call-with-values
+                     (lambda ()
+                       (post-form "/users/delete" operator-token
+                                  (string-append "id=" fixture-temp-id)))
+                   (lambda (status location)
+                     (assert-contains #:name
+                                      "the operator closes it"
+                                      #:expect (or location "")
+                                      #:got "deleted=true")))
+                 (assert-equal #:name
+                               "and the session it was holding is refused"
+                               #:expect 302
+                               #:got (car (page-with-cookie "/me" doomed-token)))))
          (test "a page behind a sign-in sends the reader to it"
                #:shuffle? #f
                (call-with-values

@@ -45,5 +45,74 @@
                (assert-false (password-matches? #f a-row)
                              #:name "no password answers no match"))))
 
+;;; ====== The hashes this application writes now ======
+;;;
+;;; A password stored today is derived with Argon2id, and the string says so;
+;;; the row above is one written before that, and it still has to open.  These
+;;; readings pin the pair -- and the account that was invited and never
+;;; followed its link, whose column is empty and must not be an empty password.
+
+(define a-derived-hash
+  (hash-password "hunter2"))
+
+(define hash-suite
+  (suite "a stored password says how it was made"
+         (test "what is written today is derived, not hashed once"
+               (assert-false (password-hash-legacy? a-derived-hash)
+                             #:name "the row above is the old shape, this is not")
+               (assert-true (verify-password "hunter2"
+                                             #:hash a-derived-hash)
+                            #:name "and the password it was made from opens it")
+               (assert-false (verify-password "hunter2!"
+                                              #:hash a-derived-hash)
+                             #:name "another password does not"))
+         (test "the hashes written before it still open"
+               (assert-true (password-hash-legacy? (assq-ref a-row 'password))
+                            #:name "the old shape is recognised")
+               (assert-true (verify-password "hunter2"
+                                             #:hash (assq-ref a-row 'password)
+                                             #:salt (assq-ref a-row 'salt))
+                            #:name "and checked the way it was written"))
+         (test "an account nobody has claimed answers no password"
+               (assert-false (verify-password "hunter2" #:hash "")
+                             #:name "an empty column is not an empty password")
+               (assert-false (verify-password "" #:hash "")
+                             #:name "not even for an empty candidate"))))
+
+;;; ====== What a permissions column holds ======
+;;;
+;;; The column is written as the printed form of a quoted list and used to be
+;;; read back with `eval-string', which runs whatever a row holds.  It is read
+;;; as data now, so these readings are the contract: the grants the column
+;;; names, and nothing a row could talk this process into.
+
+(define permissions-suite
+  (suite "a permissions column is read as data"
+         (test "the shape the application writes is read back"
+               (assert-equal #:name
+                             "a quoted list of grants"
+                             #:expect '(lucidplan:ticket-create
+                                        lucidplan:modify-permissions)
+                             #:got (permissions-from-column
+                                    "`(lucidplan:ticket-create lucidplan:modify-permissions)")))
+         (test "a name no grant answers is dropped"
+               (assert-equal #:name
+                             "an unknown grant is not a grant"
+                             #:expect '(lucidplan:ticket-create)
+                             #:got (permissions-from-column
+                                    "`(lucidplan:ticket-create system:root)")))
+         (test "a column that holds code runs none of it"
+               (assert-equal #:name
+                             "an expression is read as names, not evaluated"
+                             #:expect '()
+                             #:got (permissions-from-column
+                                    "(system \"rm -rf /\")"))
+               (assert-equal #:name
+                             "an empty column grants nothing"
+                             #:expect '()
+                             #:got (permissions-from-column "()")))))
+
 (define (spec)
-  (veritas-run credentials-suite))
+  (veritas-run credentials-suite)
+  (veritas-run hash-suite)
+  (veritas-run permissions-suite))

@@ -1492,6 +1492,42 @@ such as creating/deleting tickets and projects. For web browsers you can simply
 use the login page; for scripts and headless usage, use the ~/api/v1/login~
 endpoint and take the ~x-bewaking-lucidplan~ response header.
 
+** Accounts, and the password that protects one
+:PROPERTIES:
+:CUSTOM_ID: accounts-and-the-password-that-protects-one
+:END:
+
+An account is created by an operator on ~/users/manage~ and claimed by its
+owner: the operator names it and picks its grants, and the account is handed a
+link to set a password. The same link is what a reader who has forgotten
+theirs asks for -- on the sign-in page, or on ~/me~ -- and it is good for
+~password-reset-validity~ seconds (an hour unless the instance says
+otherwise). Asking for one is answered the same way whether or not the address
+has an account here, and the link is spent the first time it sets a password.
+
+The account page lists every account with what it may do and three things an
+operator can do to it: edit it, send it a link again, or close it. Two of the
+edits are refused, and the page says why: an operator cannot close their own
+account, and cannot take ~lucidplan:modify-permissions~ away from it, because
+either one leaves the person doing it with no way back into the page. Another
+operator is who decides those.
+
+A signed-in reader manages themselves on ~/me~: the page shows what their
+session is, what the account may do *now*, and a form to change the password.
+The form asks for the password they have, since holding a session is not the
+same as knowing what protects it, and it renews the session when the password
+changes.
+
+Passwords are stored derived, with Argon2id, and the stored string records the
+algorithm, its cost and its salt. An account whose password was written by an
+earlier LucidPlan -- a bare ~SHA-256~ of the password and the row's salt -- still
+signs in, and that hash is replaced with a derived one on the sign-in that
+proves the password. Nothing is asked of the reader and no password is
+invalidated by an upgrade. The grants a session may use are read from the
+account's row on every guarded request rather than from the token the session
+carries, so an edit reaches its reader on their next request and closing an
+account ends the sessions it was holding.
+
 ** The REST API
 :PROPERTIES:
 :CUSTOM_ID: the-rest-api
