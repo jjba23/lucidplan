@@ -861,7 +861,11 @@ in ~.gitignore~). Create it:
 
 ;; -- Secrets: unique to this deployment ------------------------------
 
-;; Encrypts the session token. Generate a fresh UUID for each key.
+;; The two keys a session is sealed with. Bewaking derives one AES key from
+;; each, so they must differ, and under its PBKDF2 derivation each must be at
+;; least 32 bytes (a UUID is 36): a human-chosen passphrase belongs with
+;; Argon2id, which LucidPlan does not ask for. Sealing refuses a pair that
+;; breaks either rule rather than writing a session weaker than this page says.
 (define-public encryption-key "a2ebe4c5-4a78-4490-af83-cfb05a285bf9")
 (define-public signing-key "8d3a5bcc-973e-4f80-aa3d-33be33d6631c")
 
@@ -1407,7 +1411,9 @@ application, it asks it: ~maak test-integration~ brings up a server of this
 checkout on port 50026, against a database it migrates from the project's own
 migrations and seeds from ~test/fixtures/integration.sql~, and the specs read the
 addresses a reader and a crawler read -- the front page, a project's backlog, the
-sitemap, the stylesheet, a path that answers nothing, a page behind a sign-in.
+sitemap, the stylesheet, a path that answers nothing, a page behind a sign-in, a
+sign-in that cannot match, and a sign-in that does: the session cookie it sets is
+read, recognised as a ~BWK5~ envelope, and sent back to the page behind it.
 That is the only level at which the route, the request pipeline, the database
 pool and the writer are seen together, so it is the one that notices when a
 framework upgrade changes what a page answers. The task stops the server whatever
@@ -1452,6 +1458,20 @@ Guile Scheme.
 With bewaking we use secure tokens encrypted and stored in secure cookies (for
 browsers) and headers (for REST API) as well as authentication and authorization,
 with ACLs (access control list) and fine-grained permissions.
+
+A session is a ~BWK5~ envelope, which is the format bewaking writes and the only
+one LucidPlan reads: the header names the key id and the two timestamps, and the
+body is the payload sealed under a key derived from each of the two secrets in
+~env.scm~, garbled three times and written in unpadded base64url, with the whole
+prefix authenticated by the outer cipher's tag. Nothing else about a session
+changes with the format -- the cookie is still ~x-bewaking-lucidplan~, the API
+header is the same name, and a token still lives as long as it always did -- but
+a session minted by a LucidPlan that wrote the older ~BWK3~ envelope opens
+nothing, because the reader refuses a version it does not know rather than
+falling back to one it does. An instance upgraded from such a release therefore
+signs its readers in again once, and that is the whole of the migration: there
+is no stored token to rewrite, since a session lives in the reader's cookie and
+not in the database.
 
 If you want to be a super user/root user in lucidplan your token's permissions
 list will need to contain the ~lucidplan:modify-permissions~ permission,
