@@ -271,6 +271,13 @@ the password it had, stored so that guessing it is expensive."
 
 ;;; ====== The guards ======
 
+(define (project-repository rc)
+  "Answer the repository projects are kept in -- resolved on first use, for the
+reason `account-repository' gives."
+  ((module-ref (resolve-module '(lucidplan sqlite project))
+               'make-sqlite-project-repository)
+   rc))
+
 (define (account-repository rc)
   "Answer the repository this application keeps its accounts in.
 
@@ -286,6 +293,20 @@ It is the same repository either way."
                'make-sqlite-user-repository)
    rc))
 
+(define* (session-account-row #:key rc token)
+  "Answer the account row TOKEN names, as it is now, or @code{#f}.
+
+A row that cannot be read -- the account was closed, or the database is not
+answering -- answers @code{#f}, so a caller refuses rather than admits a
+request it cannot judge."
+  (catch #t
+         (lambda ()
+           (and token
+                (get-user-by-id (account-repository rc)
+                                (assoc-ref token 'owner-id))))
+         (lambda _
+           #f)))
+
 (define* (live-permissions #:key rc token)
   "Answer the grants the account behind TOKEN holds now, or @code{#f}.
 
@@ -293,14 +314,9 @@ A token names its account and the grants it was minted with; the row says what
 that account may do at this moment.  A row that cannot be read -- deleted, or a
 database that is not answering -- answers @code{#f}, so a guard refuses rather
 than admits a request it cannot judge."
-  (catch #t
-         (lambda ()
-           (let ((row (get-user-by-id (account-repository rc)
-                                      (assoc-ref token 'owner-id))))
-             (and row
-                  (permissions-from-column (assq-ref row 'permissions)))))
-         (lambda _
-           #f)))
+  (let ((row (session-account-row #:rc rc #:token token)))
+    (and row
+         (permissions-from-column (assq-ref row 'permissions)))))
 
 (define* (guarded #:key rc token needed-permissions happy-flow unhappy-flow)
   "Call HAPPY-FLOW when TOKEN's account may do what NEEDED-PERMISSIONS asks."
@@ -362,23 +378,84 @@ executing either happy-flow-thunk or unhappy-flow-thunk."
 (define* (readable-projects #:key rc projects)
   "The ones of PROJECTS this request may know exist.
 
-A reader who is signed in sees every project -- they are of this instance --
-and anyone else sees the ones that are not private."
-  (if (session-owner-id #:rc rc #:token-name session-cookie-name)
-      projects
-      (filter project-listed? projects)))
+A listed project -- public, or listed with a private backlog -- is known to
+anyone, which is what listing it means.  A private one is known to the people
+it is shared with and to an operator, and the question is asked of those rows
+alone: a page of projects is mostly listed ones."
+  (let ((token (session-token #:rc rc)))
+    (filter (lambda (p)
+              (or (project-listed? p)
+                  (and token
+                       (or (superuser? #:rc rc #:token token)
+                           (project-member? #:rc rc #:project p
+                                            #:who (assoc-ref token
+                                                             'owner-id))))))
+            projects)))
+
+;;; Who a project is for, in three widening circles: the instance (a public
+;;; project), the people it is shared with (its owner and the teams it names),
+;;; and the operators, who hold `lucidplan:modify-permissions' and can already
+;;; do anything.  Belonging is not a grant: it says who a thing is *for*, and
+;;; every write still answers to the permission the guard asks for.
+
+(define* (superuser? #:key rc token)
+  "Answer #t when the session in RC holds the grant that may change grants."
+  (let ((row (session-account-row #:rc rc #:token token)))
+    (and row
+         (memq 'lucidplan:modify-permissions
+               (permissions-from-column (assq-ref row 'permissions)))
+         #t)))
+
+(define* (session-token #:key rc)
+  "Answer the session of the request in RC as its decrypted payload, or #f."
+  (let ((raw (:cookies-value rc session-cookie-name)))
+    (and (string? raw)
+         (not (string-null? raw))
+         (catch #t
+                (lambda ()
+                  (let ((t (decrypt-token #:token raw
+                                          #:encryption-key encryption-key
+                                          #:signing-key signing-key)))
+                    (and t (token-valid? #:token t) t)))
+                (lambda _
+                  #f)))))
+
+(define* (project-member? #:key rc project who)
+  "Answer #t when WHO is the owner of PROJECT or belongs to one of its teams."
+  (and project who
+       (catch #t
+              (lambda ()
+                (project-for-user (project-repository rc)
+                                  (assq-ref project 'id)
+                                  who))
+              (lambda _
+                #f))))
 
 (define* (project-readable? #:key rc project)
   "Answer #t when the request in RC may open PROJECT.
 
-A public project is for anyone; the other two are for the people signed in to
-this instance, and a project that is private to a reader who is not signed in
-is not readable at all -- `project-refusal' is what says so in the shape a
+A public project is for anyone.  The other two are for the people they are
+shared with -- the account they name as owner, and the accounts in the teams
+they name -- and for an operator, who holds the grant that may change grants.
+Everyone else is refused, which `project-refusal' is what says in the shape a
 route needs."
-  (and project
-       (or (project-backlog-public? project)
-           (and (session-owner-id #:rc rc #:token-name session-cookie-name)
-                #t))))
+  (cond
+    ((not project) #f)
+    ;; A public project is for whoever asks.
+    ((project-backlog-public? project) #t)
+    (else
+     (let ((token (session-token #:rc rc)))
+       (and token
+            (or
+             ;; A listed project with a private backlog is for the people of
+             ;; this instance: listing it is a promise that it exists, and the
+             ;; session is what makes a reader one of them.
+             (equal? "backlog-private" (project-visibility project))
+             ;; A private project is for the people it names, and for an
+             ;; operator, who may change who those are.
+             (superuser? #:rc rc #:token token)
+             (project-member? #:rc rc #:project project
+                              #:who (assoc-ref token 'owner-id))))))))
 
 (define* (project-refusal #:key rc project (route "project"))
   "Answer what a request for PROJECT is owed, or #f when it may be read.

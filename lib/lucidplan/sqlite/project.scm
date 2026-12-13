@@ -39,7 +39,9 @@
          ;; Who this project is for: `public', `backlog-private' or `private'
          ;; (see `(lucidplan domain project)').  It is read with every list and
          ;; every page, so it belongs to the row's own columns.
-         visibility))
+         visibility
+         ;; The account that answers for it, when one was named.
+         owner-id))
 
   (define conn
     (DB-open rc))
@@ -95,6 +97,50 @@
       (if (nil? rows) #f
           (car rows))))
 
+  ;; --- The teams a project is shared with ---------------------------------
+  ;;
+  ;; A link names a team and the project it is for; the team's own columns are
+  ;; read through the join so that a page draws names rather than ids.  A team
+  ;; that was taken out of every list is left out here too, and its links are
+  ;; kept -- a team that comes back comes back with its projects.
+  (define group-columns
+    "g.\"id\", g.\"name\", g.\"slug\"")
+
+  (define (get-project-groups project-id)
+    (execute-read "get-project-groups"
+                  (sql-parameterize
+                   (format #f
+                           "SELECT ~a FROM \"group\" g JOIN project_group pg ON pg.group_id = g.id WHERE pg.project_id = ? AND g.deleted_at IS NULL ORDER BY g.name ASC"
+                           group-columns)
+                   (list project-id))))
+
+  (define (get-project-group-links)
+    (execute-read "get-project-group-links"
+                  (sql-parameterize
+                   (format #f
+                           "SELECT pg.project_id, ~a FROM \"group\" g JOIN project_group pg ON pg.group_id = g.id WHERE g.deleted_at IS NULL ORDER BY g.name ASC"
+                           group-columns)
+                   '())))
+
+  (define (set-project-groups project-id group-ids)
+    (execute-write "clear-project-groups"
+                   (sql-parameterize
+                    "DELETE FROM project_group WHERE project_id = ?"
+                    (list project-id)))
+    (for-each (lambda (group-id)
+                (execute-write "add-project-group"
+                               (sql-parameterize
+                                "INSERT OR IGNORE INTO project_group (project_id, group_id) VALUES (?, ?)"
+                                (list project-id group-id))))
+              group-ids))
+
+  (define (project-for-user project-id user-id)
+    (let ((rows (execute-read "project-for-user"
+                              (sql-parameterize
+                               "SELECT p.id FROM project p WHERE p.id = ? AND (p.owner_id = ? OR EXISTS (SELECT 1 FROM project_group pg JOIN group_member gm ON gm.group_id = pg.group_id WHERE pg.project_id = p.id AND gm.user_id = ?)) LIMIT 1"
+                               (list project-id user-id user-id)))))
+      (and (not (nil? rows)) #t)))
+
   (define (update-project-by-human-id human-id attrs)
     (execute-write "update-project-by-human-id"
                    (sql-update 'project attrs
@@ -112,4 +158,9 @@
                          get-project-avatar
                          #:update-project-by-human-id-proc
                          update-project-by-human-id
-                         #:insert-project-proc insert-project))
+                         #:insert-project-proc insert-project
+                         #:get-project-groups-proc get-project-groups
+                         #:get-project-group-links-proc
+                         get-project-group-links
+                         #:set-project-groups-proc set-project-groups
+                         #:project-for-user-proc project-for-user))

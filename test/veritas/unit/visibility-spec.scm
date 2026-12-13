@@ -15,6 +15,7 @@
 (define-module (veritas unit visibility-spec)
   #:use-module (veritas veritas)
   #:use-module (lucidplan domain project)
+  #:use-module (lucidplan domain group)
   #:export (spec))
 
 (define (a-project visibility)
@@ -62,5 +63,31 @@
                              #:expect "public"
                              #:got (project-visibility (a-project "everyone"))))))
 
+;;; A team is addressed by a name made safe to type: the same words always give
+;;; the same address, and nothing in it has to be escaped anywhere.
+(define slug-suite
+  (suite "a team is addressed by its name"
+         (test "the address is the name, lower case and hyphenated"
+               (assert-equal #:name
+                             "spaces and case are folded away"
+                             #:expect "platform-team"
+                             #:got (group-slug "Platform Team")))
+         (test "nothing an address cannot carry survives"
+               (assert-equal #:name
+                             "punctuation becomes a gap, and no gap is doubled"
+                             #:expect "ops-sre"
+                             #:got (group-slug "  Ops & SRE! ")))
+         (test "the same words always give the same address"
+               (assert-equal #:name
+                             "one answer, whatever the spacing"
+                             #:expect (group-slug "Platform  Team")
+                             #:got (group-slug " platform team ")))
+         (test "a name with nothing addressable in it is no address"
+               (assert-equal #:name
+                             "punctuation alone is empty"
+                             #:expect ""
+                             #:got (group-slug "!!!")))))
+
 (define (spec)
-  (veritas-run visibility-suite))
+  (veritas-run visibility-suite)
+  (veritas-run slug-suite))

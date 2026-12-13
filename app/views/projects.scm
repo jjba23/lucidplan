@@ -264,7 +264,9 @@ everyone."
         (list `(span (@ (class ,(mk-class classes)))
                      ,label)))))
 
-(define (render-project-list-item G_ p)
+(define* (render-project-list-item G_ p
+                                   #:key (owners '()) (team-names '())
+                                   (links '()))
   (let* ((id (proj-ref p
                        'id))
          (title (proj-ref p
@@ -308,7 +310,61 @@ everyone."
            (div (@ (class ,(mk-class '(lp-disclosure-body)))
                    (id ,body-id))
                 (div (@ (class ,(mk-class '(lp-disclosure-inner))))
+                     ;; Whose it is and who it is for, said in the card
+                     ;; rather than in the row: a list of projects is read
+                     ;; by name, and a project is looked after by asking
+                     ;; whose it is.
+                     ,(render-project-ownership G_
+                                                p
+                                                #:owners owners
+                                                #:team-names team-names
+                                                #:links links)
                      ,@(render-project G_ p)))))))
+
+;;; Who a project answers to, and the teams it is shared with.
+;;;
+;;; Both are facts about the project rather than permissions -- see
+;;; `(lucidplan domain group)' -- but they are the facts a reader looking for
+;;; "who do I ask about this" is after, so they are drawn in the card and not
+;;; behind the edit page.
+
+(define* (render-project-ownership G_ p #:key (owners '()) (team-names '())
+                                  (links '()))
+  (let* ((owner-id (project-owner-id p))
+         (owner (and owner-id (assoc-ref owners owner-id)))
+         (shared (map cdr
+                      (filter (lambda (link)
+                                (equal? (assq-ref link 'project-id)
+                                        (assq-ref p 'id)))
+                              links)))
+         (team-name (lambda (id)
+                      (or (assoc-ref team-names id) id)))
+         (chip (lambda (text)
+                 `(span (@ (class ,(mk-class '(rounded-full px-2 py-1 text-xs
+                                                       font-medium
+                                                       bg-stone-300/50
+                                                       dark:bg-onyx-700/50
+                                                       text-onyx-700
+                                                       dark:text-stone-300))))
+                        ,text))))
+    (if (and (not owner) (nil? shared))
+        '()
+        `((div (@ (class ,(mk-class '(flex flex-row flex-wrap items-center
+                                           gap-2 py-2))))
+               ,@(if owner
+                     (list `(span (@ (class ,(mk-class '(text-sm
+                                                         text-onyx-500
+                                                         dark:text-stone-500))))
+                                  ,(G_ "owner"))
+                           (chip owner))
+                     '())
+               ,@(if (nil? shared)
+                     '()
+                     (append (list `(span (@ (class ,(mk-class '(text-sm
+                                                                 text-onyx-500
+                                                                 dark:text-stone-500))))
+                                         ,(G_ "shared with")))
+                             (map (lambda (id) (chip (team-name id))) shared))))))))
 
 (define (projects-header-title G_ search-query)
   `(div (@ (class ,(mk-class '(flex flex-col
@@ -462,7 +518,8 @@ everyone."
                     "A PNG, JPEG, GIF or WebP picture. Leave it empty and the project is drawn with the first letter of its name."))))))
 
 (define* (html-from-projects G_
-                             #:key projects is-logged-in search-query)
+                             #:key projects is-logged-in search-query
+                             (owners '()) (team-names '()) (links '()))
   (html-template G_
                  #:title (G_ "projects")
                  #:canonical-path "/projects"
@@ -477,9 +534,13 @@ everyone."
                                                                  gap-2
                                                                  container
                                                                  my-3))))
-                                          ,(map (lambda (x)
-                                                  (render-project-list-item G_
-                                                   x)) projects))))))
+                                          ,@(map (lambda (x)
+                                                   (render-project-list-item
+                                                    G_ x
+                                                    #:owners owners
+                                                    #:team-names team-names
+                                                    #:links links))
+                                                 projects))))))
                  #:proj projects))
 
 (define* (html-new-project-form G_
@@ -492,9 +553,17 @@ everyone."
 
 (define* (html-edit-project-form G_
                                  #:key projects project is-logged-in
+                                 (users '()) (teams '()) (team-ids '())
                                  (avatar-error #f))
   (html-project-form G_
                      #:is-logged-in is-logged-in
+                     ;; Who the project answers to, and the teams it is
+                     ;; shared with: both are chosen here and written by the
+                     ;; edit endpoint.
+                     #:users users
+                     #:teams teams
+                     #:team-ids team-ids
+                     #:owner-id (or (project-owner-id project) "")
                      ;; The picture is its own pair of forms and only a
                      ;; project that exists can have one, so the block is
                      ;; handed to the form rather than built inside it.
@@ -526,6 +595,10 @@ everyone."
                             (description "")
                             (ticket-statuses "")
                             (visibility "public")
+                            (users '())
+                            (teams '())
+                            (team-ids '())
+                            (owner-id "")
                             (url "")
                             (vcs-url "")
                             (action "/projects/new")
@@ -621,6 +694,77 @@ everyone."
                                                                     "signed in: the project is not listed at all")
                                                                    #:selected-value
                                                                    visibility)))
+                                         ;; Whose the project is.  One
+                                         ;; account answers for it, and the
+                                         ;; empty choice is a project nobody
+                                         ;; has been named on yet.
+                                         ,(field-select
+                                           #:label (G_ "owner")
+                                           #:name "owner-id"
+                                           #:options (cons (option #:value ""
+                                                                  #:content
+                                                                  (G_
+                                                                   "nobody yet")
+                                                                  #:selected-value
+                                                                  owner-id)
+                                                           (map (lambda (u)
+                                                                  (option #:value
+                                                                          (assq-ref u
+                                                                                    'id)
+                                                                          #:content
+                                                                          (format #f
+                                                                                  "~a <~a>"
+                                                                                  (assq-ref u
+                                                                                            'username)
+                                                                                  (assq-ref u
+                                                                                            'email))
+                                                                          #:selected-value
+                                                                          owner-id))
+                                                                users)))
+                                         ;; And who it is for, beyond the
+                                         ;; audience above: a project shared
+                                         ;; with a team is shared with the
+                                         ;; people in it, and a private
+                                         ;; project is readable by them.
+                                         (div (@ (class ,(mk-class '(flex
+                                                                     flex-col
+                                                                     gap-2
+                                                                     my-3))))
+                                              (p (@ (class ,(mk-class '(text-sm
+                                                                         font-medium
+                                                                         text-onyx-500
+                                                                         dark:text-stone-300))))
+                                                 ,(G_ "shared with teams"))
+                                              ,@(if (nil? teams)
+                                                    (list `(p (@ (class ,(mk-class
+                                                                          '(text-sm
+                                                                            text-onyx-500
+                                                                            dark:text-stone-500))))
+                                                              ,(G_
+                                                                "there are no teams yet. Name one on the teams page and it can be shared here.")))
+                                                    (map (lambda (team)
+                                                           (let* ((id (assq-ref team
+                                                                                'id))
+                                                                  (on? (and (member id
+                                                                                    team-ids)
+                                                                            #t)))
+                                                             `(div (@ (class ,(mk-class '(my-1 flex flex-row
+                                                                                                gap-2 items-center))))
+                                                                   (input (@ (type "checkbox")
+                                                                             (name "team")
+                                                                             (id ,(format #f "team-~a"
+                                                                                          id))
+                                                                             (value ,id)
+                                                                             ,@(if on?
+                                                                                   '(checked "")
+                                                                                   '())))
+                                                                   (label (@ (class ,(mk-class '(text-sm text-onyx-700
+                                                                                                       dark:text-stone-300)))
+                                                                             (for ,(format #f "team-~a"
+                                                                                           id)))
+                                                                          ,(assq-ref team
+                                                                                     'name)))))
+                                                         teams)))
                                          (div (@ (class ,(mk-class '(flex
                                                                      flex-row
                                                                      gap-3

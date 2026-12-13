@@ -332,9 +332,15 @@ three things that can be done to it."
                                  (G_
                                   "an account is created by an operator and claimed by its owner: the invite below is a link to set a password, and the same link is what a reader who forgot theirs asks for")
                                  #:trailing
-                                 `(a (@ (href "/users/new"))
-                                     ,(icon-button #:icon 'user-plus
-                                                   #:content (G_ "new user"))))
+                                 `(div (@ (class ,(mk-class '(flex flex-row
+                                                                   flex-wrap gap-2
+                                                                   items-center))))
+                                       (a (@ (href "/groups"))
+                                          ,(icon-button #:icon 'users-three
+                                                        #:content (G_ "teams")))
+                                       (a (@ (href "/users/new"))
+                                          ,(icon-button #:icon 'user-plus
+                                                        #:content (G_ "new user")))))
                               ,@(map (lambda (notice)
                                        (notice-node notice))
                                      notices)

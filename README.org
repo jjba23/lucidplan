@@ -1549,10 +1549,23 @@ to be, and the project form offers three audiences:
 |                 | answers as though there were no such project                               |
 |-----------------+----------------------------------------------------------------------------|
 
-A reader who is signed in sees all three: accounts on an instance are made by
-an operator rather than by signing up, so a session is as close to "one of us"
-as this application has. That is the whole of the access model -- there is no
-per-project membership, and a private project is for everyone with an account.
+A project also says **whose it is**: it names an owner (one account, the person
+who answers for it) and the **teams** it is shared with. A reader is in a
+~backlog-private~ project if they have an account here -- that level is "for us,
+not for the web" -- and in a ~private~ project if they are the owner it names,
+belong to a team it names, or hold ~lucidplan:modify-permissions~, which is the
+grant that may change who those are. A private project shared with nobody is a
+project only an operator can open, which is what it sounds like.
+
+Teams are named on ~/groups~: a team is a name (its address is that name made
+safe to type) and the accounts in it, and sharing a project with a team is
+sharing it with the people in it. Belonging to a team grants nothing: the grants
+this application checks are still held by an account, and a private project is
+quieter, never writable by whoever can reach it.
+
+One thing to know before handing a project over: the change takes effect on the
+next request, so a reader who was in a team and was taken out of it is sent the
+sign-in page from a private backlog rather than a page they can still read.
 
 What the audience reaches: the project list, a search over it, the front
 page's count, the sitemap, a project's backlog, board, sprints, epics and its

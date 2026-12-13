@@ -20,6 +20,10 @@
         (lucidplan sqlite util)
         (lucidplan sqlite project)
         (lucidplan domain project)
+        (lucidplan sqlite group)
+        (lucidplan domain group)
+        (lucidplan sqlite user)
+        (lucidplan domain user)
         (uuid generate)
         (web uri)
         (web uri))
@@ -43,12 +47,26 @@
                                     ((nil? user-search)
                                      (get-projects project-repo))
                                     (else (search-projects project-repo
-                                                           user-search))))))
+                                                           user-search)))))
+                ;; Whose each project is, and which teams it is shared with:
+                ;; one statement for the links and two for the names, rather
+                ;; than a query per card.
+                (user-repo (make-sqlite-user-repository rc))
+                (group-repo (make-sqlite-group-repository rc))
+                (owners (get-id-to-username user-repo))
+                (team-names (map (lambda (g)
+                                   (cons (assq-ref g 'id)
+                                         (assq-ref g 'name)))
+                                 (get-groups group-repo)))
+                (links (get-project-group-links project-repo)))
            (response-emit (:mime rc
                                  (html-from-projects (:i18n rc)
                                                      #:projects proj
                                                      #:search-query
                                                      user-search
+                                                     #:owners owners
+                                                     #:team-names team-names
+                                                     #:links links
                                                      #:is-logged-in
                                                      is-logged-in)))))
        (get-p)))
@@ -127,6 +145,12 @@
                                    "public")))
                  (new-uuid (string-replace-substring (generate-string-uuid)
                                                      "\n" ""))
+                 ;; Whose it is is answered the moment it exists: the
+                 ;; operator making it, who can hand it on from the edit page.
+                 (owner-id (or (session-owner-id #:rc rc
+                                                 #:token-name
+                                                 session-cookie-name)
+                               ""))
                  (project-repo (make-sqlite-project-repository rc)))
             
             (insert-project project-repo
@@ -140,6 +164,7 @@
                                                (if ticket-statuses
                                                    ticket-statuses ""))
                               (visibility unquote visibility)
+                              (owner-id unquote owner-id)
                               (created-at unquote
                                           (current-time))))
             (redirect-to rc
@@ -172,6 +197,25 @@
                                                          #:projects (get-projects
                                                                      project-repo)
                                                          #:project p
+                                                         ;; Who may be named as its
+                                                         ;; owner, and the teams it
+                                                         ;; can be shared with.
+                                                         #:users (get-users
+                                                                  (make-sqlite-user-repository
+                                                                   rc))
+                                                         #:teams (get-groups
+                                                                  (make-sqlite-group-repository
+                                                                   rc))
+                                                         #:team-ids
+                                                         (map (lambda (g)
+                                                                (assq-ref g 'id))
+                                                              (or (and p
+                                                                       (get-project-groups
+                                                                        (make-sqlite-project-repository
+                                                                         rc)
+                                                                        (assq-ref p
+                                                                                  'id)))
+                                                                  '()))
                                                          ;; Why the last
                                                          ;; upload did not
                                                          ;; land, as the route
@@ -209,7 +253,33 @@
                                (if (member written project-visibilities)
                                    written
                                    "public")))
-                 (project-repo (make-sqlite-project-repository rc)))
+                 ;; The owner is an account of this instance or nobody: an id
+                 ;; that names no account is refused rather than written, and
+                 ;; the empty choice clears it.
+                 (owner-id (let ((written (assoc-ref body "owner-id")))
+                             (if (and written
+                                      (get-user-by-id (make-sqlite-user-repository
+                                                       rc)
+                                                      written))
+                                 written
+                                 "")))
+                 ;; A project is shared with teams, several of them: the form
+                 ;; names one checkbox per team, so every value under `team' is
+                 ;; one of the teams it is for.
+                 (team-ids (filter-map (lambda (pair)
+                                         (and (equal? (car pair) "team")
+                                              (get-group-by-id
+                                               (make-sqlite-group-repository
+                                                rc)
+                                               (cdr pair))
+                                              (cdr pair)))
+                                       body))
+                 (project-repo (make-sqlite-project-repository rc))
+                 ;; The row's own id, read before the row is renamed: the
+                 ;; address in the request is the old name, and the teams are
+                 ;; linked to the project, not to the name it was.
+                 (project-id (project-id-from-human-id project-repo
+                                                       (params rc "human-id"))))
             (update-project-by-human-id project-repo
                                         (params rc "human-id")
                                         `((human-id unquote human-id)
@@ -221,8 +291,12 @@
                                                            (if ticket-statuses
                                                             ticket-statuses ""))
                                           (visibility unquote visibility)
+                                          (owner-id unquote owner-id)
                                           (updated-at unquote
                                                       (current-time))))
+            ;; The links are written after the row, so a project is never
+            ;; shared with a team while its own name is still being changed.
+            (set-project-groups! project-repo project-id team-ids)
 
             (redirect-to rc
                          (string->uri (format #f "~a/projects"

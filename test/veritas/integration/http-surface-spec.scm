@@ -41,6 +41,11 @@
 ;; people signed in, and one that is not listed at all.
 (define fixture-backlog-project "backlog-fixture")
 (define fixture-private-project "private-fixture")
+;; The two quieter projects that are for particular people: one shared with the
+;; team the reader is in, one owned by the hobby account.
+(define fixture-shared-project "shared-fixture")
+(define fixture-owned-project "owned-fixture")
+(define fixture-owner-email "owner@example.org")
 (define fixture-title "Integration Fixture")
 (define fixture-ticket "A fixture ticket")
 
@@ -265,8 +270,15 @@ here, and the one handed to the next request."
                                  list))
                       (token (third session)))
                  (assert-equal #:name
-                               "a private project's backlog opens with a session"
+                               "a project shared with the reader's team opens"
                                #:expect 200
+                               #:got (car (page-with-cookie
+                                           (string-append "/tickets/"
+                                                          fixture-shared-project)
+                                           token)))
+                 (assert-equal #:name
+                               "a private project that is no team of theirs does not"
+                               #:expect 404
                                #:got (car (page-with-cookie
                                            (string-append "/tickets/"
                                                           fixture-private-project)
@@ -279,10 +291,52 @@ here, and the one handed to the next request."
                                                           fixture-backlog-project)
                                            token)))
                  (assert-contains #:name
-                                  "the list inside a session names the private project"
+                                  "the list inside a session names the project its team shares"
                                   #:expect (caddr (page-with-cookie "/projects"
                                                                     token))
-                                  #:got "Private Fixture")))
+                                  #:got "Shared Fixture")
+                 ;; A project that is private *and* for particular people is
+                 ;; for those people: the reader is in the team it is shared
+                 ;; with, and is not the account the other one names.
+                 (assert-equal #:name
+                               "a project shared with the reader's team opens"
+                               #:expect 200
+                               #:got (car (page-with-cookie
+                                           (string-append "/tickets/"
+                                                          fixture-shared-project)
+                                           token)))
+                 (assert-equal #:name
+                               "a project somebody else owns does not"
+                               #:expect 404
+                               #:got (car (page-with-cookie
+                                           (string-append "/tickets/"
+                                                          fixture-owned-project)
+                                           token)))))
+         (test "a project is for the account it names, and the teams it names"
+               #:shuffle? #f
+               ;; The other side of the same rule: the owner account owns one
+               ;; of these and is in no team, so it opens that one and not the
+               ;; team's.
+               (let* ((session (call-with-values
+                                   (lambda ()
+                                     (sign-in #:email fixture-owner-email
+                                              #:password fixture-reader-password))
+                                 list))
+                      (token (third session)))
+                 (assert-equal #:name
+                               "the owner opens the project it owns"
+                               #:expect 200
+                               #:got (car (page-with-cookie
+                                           (string-append "/tickets/"
+                                                          fixture-owned-project)
+                                           token)))
+                 (assert-equal #:name
+                               "and not one that is somebody else's team"
+                               #:expect 404
+                               #:got (car (page-with-cookie
+                                           (string-append "/tickets/"
+                                                          fixture-shared-project)
+                                           token)))))
          (test "a refusal is this application's own page"
                #:shuffle? #f
                (assert-equal #:name

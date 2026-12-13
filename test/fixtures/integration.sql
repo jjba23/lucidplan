@@ -82,6 +82,46 @@ VALUES (1,
         datetime('now'),
         1);
 
+-- A team, so that a project can be shared with people rather than with
+-- addresses, and the two projects that prove what sharing means: one whose
+-- audience is the team, and one whose owner is a single account.
+INSERT INTO "group" (id, name, slug, created_at)
+VALUES ('dddddddd-0000-4444-8888-000000000000',
+        'Fixture Platform',
+        'fixture-platform',
+        datetime('now'));
+
+INSERT INTO group_member (group_id, user_id)
+VALUES ('dddddddd-0000-4444-8888-000000000000',
+        '99999999-0000-4444-8888-000000000000');
+
+INSERT INTO project (id, human_id, title, created_at, url, vcs_url,
+                     description, visibility, owner_id)
+VALUES ('44444444-5555-6666-7777-888888888888',
+        'shared-fixture',
+        'Shared Fixture',
+        datetime('now'),
+        'https://example.org/shared',
+        'https://example.org/shared.git',
+        'A private project shared with a team.',
+        'private',
+        '');
+INSERT INTO project_group (project_id, group_id)
+VALUES ('44444444-5555-6666-7777-888888888888',
+        'dddddddd-0000-4444-8888-000000000000');
+
+INSERT INTO project (id, human_id, title, created_at, url, vcs_url,
+                     description, visibility, owner_id)
+VALUES ('55555555-6666-7777-8888-999999999999',
+        'owned-fixture',
+        'Owned Fixture',
+        datetime('now'),
+        'https://example.org/owned',
+        'https://example.org/owned.git',
+        'A private project with an owner and no team.',
+        'private',
+        'eeeeeeee-0000-4444-8888-000000000000');
+
 -- The reader the sign-in reading signs in as.  The row keeps the SHA-256 of
 -- `hunter2' with the salt `s3salt' -- the pair `test/veritas/unit/credentials-
 -- spec.scm' reads, written here out of band -- so the password the suite types
@@ -117,6 +157,15 @@ VALUES ('aaaaaaaa-0000-4444-8888-000000000000',
        ('cccccccc-0000-4444-8888-000000000000',
         'Fixture Temp',
         'temp@example.org',
+        '6129507c66a1a64636e076a69846bdf681014f570288a44e3316a6b9606118e8',
+        's3salt',
+        '`(lucidplan:ticket-create)'),
+       -- The account the owned project belongs to.  It is its own account
+       -- because the reading that owns a project must not share an account
+       -- with a reading that changes a password or closes one.
+       ('eeeeeeee-0000-4444-8888-000000000000',
+        'Fixture Owner',
+        'owner@example.org',
         '6129507c66a1a64636e076a69846bdf681014f570288a44e3316a6b9606118e8',
         's3salt',
         '`(lucidplan:ticket-create)');
