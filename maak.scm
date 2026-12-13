@@ -621,8 +621,24 @@ database that is already up to date is left alone, and one that is not is
 never half-migrated, because a migration that fails takes its own statements
 back with it.  The ledger is what makes that possible -- it is the record of
 what has run, and mutastructura is the only thing that writes it -- so the
-migrations are applied here and nowhere else, by hand or otherwise."
+migrations are applied here and nowhere else, by hand or otherwise.
+
+The run is then read back, and a ledger that disagrees with the files is a
+failure here rather than a note in a deploy's output.  A migration edited
+after it was applied, or a ledger row whose file has gone, stops the plan
+from applying anything new -- the run answers `NOTHING TO DO!' whether or not
+there is something to do -- so a deployment whose ledger has drifted serves a
+schema its code has moved past, and the pages that read the new columns are
+the pages that answer 500.  `validate' is the same plan with an exit code, so
+the deploy that would have served it goes red instead, and the message names
+what to repair (`mutastructura repair', or the ledger rows to drop, both in
+the manual)."
   (time-machine-manifest-shell (list "mutastructura"
+                                     "--database" db-engine
+                                     "--connection" lucidplan-db
+                                     "--migrations" db-migrations-dir))
+  (time-machine-manifest-shell (list "mutastructura"
+                                     "validate"
                                      "--database" db-engine
                                      "--connection" lucidplan-db
                                      "--migrations" db-migrations-dir)))

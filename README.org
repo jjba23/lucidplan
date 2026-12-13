@@ -1070,6 +1070,33 @@ is the reason migrations are applied by ~maak migrate~ and not by hand: a
 database migrated by hand has no ledger, and its schema can no longer be compared
 with the migrations.
 
+A ledger that disagrees with the files is the one way a migration is missed.
+When a file is edited after it was applied, or a ledger row names a file that is
+no longer in the tree, mutastructura holds the whole plan back and says so -- it
+answers ~NOTHING TO DO!~ whether or not something is left to do -- so a
+deployment in that state serves a schema the code has moved past, and the pages
+that read the new columns are the pages that answer 500.  ~maak migrate~ reads
+the plan back with ~mutastructura validate~ and fails when they disagree, so a
+deploy stops instead of serving that.  Bring the ledger back into agreement with
+the one command mutastructura has for it, then migrate again:
+
+#+begin_src sh
+# Realign the checksum of every file that was edited after it ran.
+maak migrate    # the failure names them; then:
+guix shell -m manifest.scm -- mutastructura repair \
+  --database sqlite3 --connection lucidplan.db \
+  --migrations ./resources/migrations/sqlite
+maak migrate
+#+end_src
+
+A ledger row whose file has gone describes a migration this release no longer
+carries; it is dropped from the ledger the same way it would be dropped from a
+plan, with the schema it made left in place:
+
+#+begin_src sh
+sqlite3 lucidplan.db "DELETE FROM migrations_history WHERE name IN ('old.sql')"
+#+end_src
+
 Text is stored as it was typed rather than as HTML.  A ticket's title, a
 description, a comment, a label and every other piece of prose go into the
 database as the reader wrote them, and the page writer escapes them once, when
