@@ -299,7 +299,7 @@
                                 ,face)))
               (revealed? (list `(span (@ (class ,%muted-face))
                                       ,(G_ "did not play"))))
-              (else (list `(span (@ (class ,(mk-class '(text-xs px-2 py-1
+              (else (list `(span (@ (class ,(mk-class '(text-sm px-2 py-1
                                                               rounded-lg
                                                               border-2
                                                               border-stone-300/75
@@ -723,7 +723,7 @@
                        (h2 (@ (class ,(mk-class '(text-lg font-bold))))
                            ,(assq-ref room
                                       'title))
-                       (span (@ (class ,(mk-class '(text-xs px-2 py-1
+                       (span (@ (class ,(mk-class '(text-sm px-2 py-1
                                                           rounded-lg border-2
                                                           text-onyx-500
                                                           dark:text-stone-300/75
@@ -735,7 +735,7 @@
                        ;; look at the thing the meeting was about.
                        ,@(if room-ticket
                              (list `(a (@ (href ,(ticket-url room-ticket))
-                                          (class ,(mk-class '(text-xs px-2 py-1
+                                          (class ,(mk-class '(text-sm px-2 py-1
                                                                      rounded-lg
                                                                      border-2
                                                                      no-underline
@@ -749,7 +749,7 @@
                              '())
                        ,@(if open?
                              '()
-                             (list `(span (@ (class ,(mk-class '(text-xs px-2
+                             (list `(span (@ (class ,(mk-class '(text-sm px-2
                                                                         py-1
                                                                         rounded-lg
                                                                         border-2

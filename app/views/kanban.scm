@@ -432,7 +432,7 @@
                                                                               text-onyx-700
                                                                               dark:text-stone-300))))
                                                                         ,(G_ "no epic"))))
-                                                     (span (@ (class ,(mk-class '(text-xs
+                                                     (span (@ (class ,(mk-class '(text-sm
                                                                                   text-onyx-500
                                                                                   dark:text-stone-300/75))))
                                                            ,(format #f "~a ~a"

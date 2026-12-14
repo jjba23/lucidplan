@@ -54,7 +54,7 @@
 ;; planned one is waiting.  The three are one function so the list, the board
 ;; and the menu that changes it all say the same colours.
 (define (sprint-status-face status)
-  (mk-class (append '(text-xs px-2 py-1 rounded-lg border-2 font-medium)
+  (mk-class (append '(text-sm px-2 py-1 rounded-lg border-2 font-medium)
                     (cond
                       ((equal? status "active")
                        '(text-asparagus-700 dark:text-asparagus-300

@@ -48,7 +48,7 @@
 (define (permission-chip p)
   "One grant, as a pill rather than as the list it is stored in."
   `(span (@ (class ,(mk-class (append chip-tint-classes
-                                          '(rounded-full px-2 py-1 text-xs
+                                          '(rounded-full px-2 py-1 text-sm
                                                            font-medium)))))
          ,(symbol->string p)))
 
@@ -69,7 +69,7 @@
                    '(bg-asparagus-100/25 text-asparagus-900
                                          dark:bg-asparagus-900/25
                                          dark:text-asparagus-100))))
-    `(span (@ (class ,(mk-class (append '(rounded-full px-2 py-1 text-xs
+    `(span (@ (class ,(mk-class (append '(rounded-full px-2 py-1 text-sm
                                                    font-medium)
                                          tint))))
            ,(if invited?
@@ -267,7 +267,7 @@ three things that can be done to it."
                ,(account-state-chip G_ u)
                ,@(if (equal? id me)
                      (list `(span (@ (class ,(mk-class '(rounded-full px-2 py-1
-                                                              text-xs font-medium
+                                                              text-sm font-medium
                                                               bg-jeans-blue-500/25
                                                               text-onyx-700
                                                               dark:text-stone-300))))

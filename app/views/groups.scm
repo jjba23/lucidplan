@@ -91,7 +91,7 @@
                    (class ,(mk-class '(no-underline text-onyx-700
                                                   dark:text-stone-300))))
                 ,(h3 (assq-ref team 'name)))
-             (span (@ (class ,(mk-class '(rounded-full px-2 py-1 text-xs
+             (span (@ (class ,(mk-class '(rounded-full px-2 py-1 text-sm
                                                 font-medium
                                                 bg-stone-300/50
                                                 dark:bg-onyx-700/50))))

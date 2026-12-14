@@ -255,7 +255,7 @@ everyone."
                        '(bg-olive-100/25 text-olive-900
                                          dark:bg-olive-900/25
                                          dark:text-olive-100)))
-             (classes (append '(rounded-full px-2 py-1 text-xs font-medium
+             (classes (append '(rounded-full px-2 py-1 text-sm font-medium
                                              shrink-0)
                               tint))
              (label (if private?
@@ -340,7 +340,7 @@ everyone."
          (team-name (lambda (id)
                       (or (assoc-ref team-names id) id)))
          (chip (lambda (text)
-                 `(span (@ (class ,(mk-class '(rounded-full px-2 py-1 text-xs
+                 `(span (@ (class ,(mk-class '(rounded-full px-2 py-1 text-sm
                                                        font-medium
                                                        bg-stone-300/50
                                                        dark:bg-onyx-700/50
@@ -384,7 +384,7 @@ everyone."
                   (a (@ (href "/projects/new"))
                      ,(icon-button #:icon 'plus
                                    #:content (G_ "new project")
-                                   #:size '(text-xs sm:text-sm)
+                                   #:size '(text-sm sm:text-sm)
                                    #:icon-css '(text-sm text-onyx-700
                                                         dark:text-stone-300)))))
         (div (@ (class ,(mk-class '(w-full sm:w-auto flex justify-start
@@ -401,7 +401,7 @@ everyone."
                                     my-2
                                     gap-2
                                     sm:gap-4))))
-        (p (@ (class ,(mk-class '(text-xs sm:text-sm text-onyx-500
+        (p (@ (class ,(mk-class '(text-sm sm:text-sm text-onyx-500
                                           dark:text-stone-300/75 leading-6))))
            ,(G_
              "Tip: Use Tab to navigate projects and Enter/Space to expand or collapse cards."))
@@ -478,7 +478,7 @@ everyone."
                                        recessed-tint-classes))))
           ,(project-avatar project #:classes '(w-16 h-16 text-2xl))
           (div (@ (class ,(mk-class '(flex flex-col gap-2 min-w-0))))
-               (small (@ (class ,(mk-class '(font-sans text-xs font-medium
+               (small (@ (class ,(mk-class '(font-sans text-sm font-medium
                                                         uppercase
                                                         tracking-wide
                                                         text-onyx-500
@@ -511,7 +511,7 @@ everyone."
                ;; one, so nothing else would tell the reader it did not land.
                ,(render-refusal-line (and avatar-error
                                           (avatar-refusal G_ avatar-error)))
-               (p (@ (class ,(mk-class '(text-xs
+               (p (@ (class ,(mk-class '(text-sm
                                         text-onyx-500
                                         dark:text-stone-300/75))))
                   ,(G_

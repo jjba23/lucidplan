@@ -280,7 +280,7 @@ carries no link and no button."
 ;; ticket in says so in words instead of drawing a bar of nothing.
 (define (epic-progress-node G_ done total)
   (if (zero? total)
-      `(span (@ (class ,(mk-class '(text-xs text-onyx-500
+      `(span (@ (class ,(mk-class '(text-sm text-onyx-500
                                             dark:text-stone-300/75
                                             shrink-0))))
              ,(G_ "empty"))
@@ -293,7 +293,7 @@ carries no link and no button."
                             (style ,(format #f "width: ~a%"
                                             (inexact->exact
                                              (round (* 100 (/ done total)))))))))
-             (small (@ (class ,(mk-class '(text-xs tabular-nums
+             (small (@ (class ,(mk-class '(text-sm tabular-nums
                                                   text-onyx-500
                                                   dark:text-stone-300/75))))
                     ,(format #f "~a/~a" done total)))))

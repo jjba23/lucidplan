@@ -66,7 +66,7 @@
 ;;; small, spaced capitals are what keep the names from competing with the
 ;;; answers under them.
 (define %label-face
-  (mk-class '(font-sans text-xs font-medium uppercase tracking-wide
+  (mk-class '(font-sans text-sm font-medium uppercase tracking-wide
                         text-onyx-500 dark:text-stone-300/75)))
 
 ;;; What a ticket's own reference is written in: the project and the number,
@@ -74,7 +74,7 @@
 ;;; by an indent, so a column of tickets lines up.  It is a fact about the
 ;;; ticket, not a heading, so it is quieter than the title it sits under.
 (define %mono-face
-  (mk-class '(font-mono text-xs sm:text-sm
+  (mk-class '(font-mono text-sm sm:text-sm
                         text-onyx-500 dark:text-stone-300/75)))
 
 ;;; The card a ticket's row is the first line of.  It is one card from top to
@@ -139,7 +139,7 @@
   `(span (@ (class ,(mk-class '(text-sm text-onyx-700 dark:text-stone-300))))
          (strong ,(format-duration minutes))
          " "
-         (small (@ (class ,(mk-class '(text-xs text-onyx-500
+         (small (@ (class ,(mk-class '(text-sm text-onyx-500
                                                dark:text-stone-300/75))))
                 ,(format #f "(~a h)" (format-hours minutes)))))
 
@@ -341,7 +341,7 @@ at the first of them."
                                                     items-center
                                                     px-2 py-1 rounded-lg)
                                       chip-tint-classes))))
-         (small (@ (class ,(mk-class '(uppercase tracking-wide text-xs
+         (small (@ (class ,(mk-class '(uppercase tracking-wide text-sm
                                                  text-onyx-500
                                                  dark:text-stone-300/75))))
                 ,label)
@@ -863,7 +863,7 @@ at the first of them."
       '()
       `(div (@ (class ,(mk-class '(flex flex-row flex-wrap items-center
                                         gap-1 py-1))))
-            (a (@ (class ,(mk-class '(text-xs no-underline rounded-lg
+            (a (@ (class ,(mk-class '(text-sm no-underline rounded-lg
                                               py-1 px-2 lp-quiet)))
                   (href ,(format #f "/tickets/~a" project-human-id)))
                ,(G_ "every label"))
@@ -935,7 +935,7 @@ at the first of them."
           (id (assq-ref filter
                         'id)))
       (append
-       (list `(a (@ (class ,(mk-class '(text-xs no-underline rounded-lg py-1
+       (list `(a (@ (class ,(mk-class '(text-sm no-underline rounded-lg py-1
                                                 px-2 lp-quiet)))
                     (href ,(format #f
                                    "/tickets/~a~a"
@@ -951,14 +951,14 @@ at the first of them."
                          (class ,(mk-class '(inline flex items-center))))
                       (input (@ (type "hidden") (name "id") (value ,id)))
                       (button (@ (class ,(mk-class '(lp-quiet cursor-pointer
-                                                              text-xs px-1)))
+                                                              text-sm px-1)))
                                  (type "submit")
                                  (aria-label ,(format #f
                                                       "~a ~a"
                                                       (G_ "remove")
                                                       name)))
                               ,(icon #:type 'x
-                                     #:icon-css '(text-xs)))))))))
+                                     #:icon-css '(text-sm)))))))))
 
   `(div (@ (class ,(mk-class '(flex flex-col gap-2 py-1))))
         ,@(if (pair? filters)
@@ -992,7 +992,7 @@ at the first of them."
                                        #:value ""
                                        #:required? #t)
                          (button (@ (class ,(mk-class
-                                             '(js-only text-xs
+                                             '(js-only text-sm
                                                        font-semibold
                                                        underline
                                                        cursor-pointer
@@ -1046,7 +1046,7 @@ at the first of them."
               (onsubmit "return lucidplanBulkSubmit(this)"))
            (input (@ (type "hidden") (name "ids") (value "")))
            (label (@ (class ,(mk-class '(flex flex-row items-center gap-2
-                                              text-xs text-onyx-700
+                                              text-sm text-onyx-700
                                               dark:text-stone-300))))
                   (input (@ (type "checkbox")
                             (class "h-4 w-4 cursor-pointer")
@@ -1117,7 +1117,7 @@ at the first of them."
     '()
     `(div (@ (class ,(mk-class '(flex flex-row flex-wrap items-center
                                       gap-1 py-1))))
-          (a (@ (class ,(mk-class '(text-xs no-underline rounded-lg
+          (a (@ (class ,(mk-class '(text-sm no-underline rounded-lg
                                             py-1 px-2 lp-quiet)))
                 (href ,(format #f "/tickets/~a" project-human-id)))
              ,(G_ "every epic"))
@@ -1975,7 +1975,7 @@ at the first of them."
                      (span ,(value-or-dash old)) " → "
                      (span ,(value-or-dash new))))
               '())
-          (small (@ (class ,(mk-class '(text-xs text-onyx-500
+          (small (@ (class ,(mk-class '(text-sm text-onyx-500
                                                 dark:text-stone-300/75))))
                  ,(recorded-at (assq-ref event
                                          'created-at))))))
@@ -2037,7 +2037,7 @@ at the first of them."
                                            items-baseline))))
                (strong ,(if (string-null? author-name)
                           (G_ "somebody") author-name))
-               (small (@ (class ,(mk-class '(text-xs text-onyx-500
+               (small (@ (class ,(mk-class '(text-sm text-onyx-500
                                                      dark:text-stone-300/75))))
                       ,(recorded-at (assq-ref comment
                                               'created-at))))
@@ -2176,12 +2176,12 @@ run of cards."
                                            items-baseline justify-between))))
                (span (@ (class ,(mk-class '(text-sm font-bold))))
                      ,(format-duration minutes))
-               (small (@ (class ,(mk-class '(text-xs text-onyx-500
+               (small (@ (class ,(mk-class '(text-sm text-onyx-500
                                                      dark:text-stone-300/75))))
                       ,(format #f "~a h · ~a"
                                (format-hours minutes)
                                (or spent-on ""))))
-          (small (@ (class ,(mk-class '(text-xs text-onyx-500
+          (small (@ (class ,(mk-class '(text-sm text-onyx-500
                                                 dark:text-stone-300/75))))
                  ,(if (string-null? author-name)
                     (G_ "somebody") author-name))
@@ -2636,7 +2636,7 @@ run of cards."
                                                   (a (@ (href ,url))
                                                      ,(assq-ref attachment
                                                                 'filename))
-                                                  (small (@ (class ,(mk-class '(text-xs
+                                                  (small (@ (class ,(mk-class '(text-sm
                                                                                 text-onyx-500
                                                                                 dark:text-stone-300/75))))
                                                          ,(attachment-size-label
@@ -2805,7 +2805,7 @@ run of cards."
                                                                                  `(
                                                                                    (small
                                                                                     (@
-                                                                                     (class ,(mk-class '(text-xs
+                                                                                     (class ,(mk-class '(text-sm
                                                                                                          text-onyx-500
                                                                                                          dark:text-stone-300/75))))
                                                                                     ,(format
