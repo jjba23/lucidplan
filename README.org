@@ -820,6 +820,16 @@ class to a card while it is dragged.  Run it again when a view gains a class or
 the file a page reads will not carry it -- the suite reads the same file, so a
 stylesheet left behind is a red test rather than a page that renders wrong.
 
+The sources of the framework the pages are built from are read beside this tree,
+found through Guile's load path, because a component names most of what it wears
+in its own defaults: the plate a ~select~ is painted on, the padding a card body
+has, the ink a ~stat-card~ sets its label in.  Those defaults are classes no view
+here quotes, so a scan that read only this tree dropped them and each component
+rendered with whatever the theme it was not in would have said -- a pale grey
+pill on a near-black page in the dark theme.  A framework release that names a
+class is therefore a class the sheet answers for, with no list here to keep in
+step with it.
+
 The lines the task prints are worth reading too.  One counts the names no
 stylesheet defines: hooks, icon names and markup words, which is most of them.
 The other names a class that asks for an opacity step the framework does not

@@ -75,7 +75,7 @@
                                         (assq-ref t
                                                   'human-id))))
                       ((i (@ (class ,(mk-class '(ph ph-link text-onyx-500
-                                                    dark:text-stone-500
+                                                    dark:text-stone-300/75
                                                     hover:text-asparagus-500))))
                           ""))))))))
 
@@ -434,7 +434,7 @@
                                                                         ,(G_ "no epic"))))
                                                      (span (@ (class ,(mk-class '(text-xs
                                                                                   text-onyx-500
-                                                                                  dark:text-stone-500))))
+                                                                                  dark:text-stone-300/75))))
                                                            ,(format #f "~a ~a"
                                                                     (length
                                                                      (cdr lane))

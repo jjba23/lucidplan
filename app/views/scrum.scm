@@ -36,7 +36,7 @@
                            shadow-md) frosted-tint-classes)))
 
 (define %muted-face
-  (mk-class '(text-sm text-onyx-500 dark:text-stone-500)))
+  (mk-class '(text-sm text-onyx-500 dark:text-stone-300/75)))
 
 (define (sprint-status-label G_ status)
   "Answer the words a reader is shown for a sprint STATUS."
@@ -61,7 +61,7 @@
                          border-asparagus-500/75
                          dark:border-asparagus-500/75))
                       ((equal? status "closed")
-                       '(text-onyx-500 dark:text-stone-500
+                       '(text-onyx-500 dark:text-stone-300/75
                          border-stone-300/75 dark:border-onyx-100/75))
                       (else
                        '(text-olive-700 dark:text-olive-300
@@ -223,7 +223,7 @@ draw -- and a chart of nothing is worse than a sentence saying so."
                                             (stroke-opacity "0.25")
                                             (stroke-width "1")
                                             (class ,(mk-class '(text-onyx-500
-                                                                dark:text-stone-500)))))
+                                                                dark:text-stone-300/75)))))
                                    (text (@ (x ,(format #f "~a"
                                                         (- left 6)))
                                             (y ,(format #f "~,1f" (+ y 4)))
@@ -231,7 +231,7 @@ draw -- and a chart of nothing is worse than a sentence saying so."
                                             (font-size "11")
                                             (fill "currentColor")
                                             (class ,(mk-class '(text-onyx-500
-                                                                dark:text-stone-500))))
+                                                                dark:text-stone-300/75))))
                                          ,(axis-label value)))))
                           '(0 1/2 1))
                    ;; The committed line, drawn under the measured one: where
@@ -244,7 +244,7 @@ draw -- and a chart of nothing is worse than a sentence saying so."
                                 (stroke-dasharray "6 4")
                                 (stroke-linecap "round")
                                 (class ,(mk-class '(text-onyx-500
-                                                    dark:text-stone-500)))))
+                                                    dark:text-stone-300/75)))))
                    ;; The measured line: what was left at the end of each day.
                    (polyline (@ (points ,(line-points 'remaining))
                                 (fill "none")
@@ -276,7 +276,7 @@ draw -- and a chart of nothing is worse than a sentence saying so."
                             (font-size "11")
                             (fill "currentColor")
                             (class ,(mk-class '(text-onyx-500
-                                                dark:text-stone-500))))
+                                                dark:text-stone-300/75))))
                          ,first-day)
                    (text (@ (x ,(format #f "~a" (- width right)))
                             (y ,(format #f "~a" (- height 12)))
@@ -284,7 +284,7 @@ draw -- and a chart of nothing is worse than a sentence saying so."
                             (font-size "11")
                             (fill "currentColor")
                             (class ,(mk-class '(text-onyx-500
-                                                dark:text-stone-500))))
+                                                dark:text-stone-300/75))))
                          ,last-day)))))))
 
 ;; The three numbers the chart is read as a whole by, and what the two lines
@@ -488,22 +488,9 @@ draw -- and a chart of nothing is worse than a sentence saying so."
                                                  ,(field #:label (G_ "what it is called")
                                                          #:name "title"
                                                          #:required #t)
-                                                 ,(textarea #:label (G_ "what it is for")
-                                                            #:name "goal"
-                                                            #:rows 2
-                                                            #:textarea-css '(leading-7
-                                                                             p-3
-                                                                             rounded-xl
-                                                                             border-stone-700
-                                                                             dark:border-onyx-100
-                                                                             dark:text-stone-300
-                                                                             dark:bg-onyx-700/75
-                                                                             bg-stone-300/75
-                                                                             border-2
-                                                                             min-h-24
-                                                                             w-full
-                                                                             max-w-prose
-                                                                             shadow-md))
+                                                 ,(field-textarea #:label (G_ "what it is for")
+                                                                  #:name "goal"
+                                                                  #:rows 2)
                                                  (div (@ (class ,(mk-class '(flex
                                                                              flex-row
                                                                              flex-wrap
@@ -838,22 +825,9 @@ draw -- and a chart of nothing is worse than a sentence saying so."
                                                  ,(field #:label (G_ "what it is")
                                                          #:name "title"
                                                          #:required #t)
-                                                 ,(textarea #:label (G_ "what it means")
-                                                            #:name "description"
-                                                            #:rows 2
-                                                            #:textarea-css '(leading-7
-                                                                             p-3
-                                                                             rounded-xl
-                                                                             border-stone-700
-                                                                             dark:border-onyx-100
-                                                                             dark:text-stone-300
-                                                                             dark:bg-onyx-700/75
-                                                                             bg-stone-300/75
-                                                                             border-2
-                                                                             min-h-24
-                                                                             w-full
-                                                                             max-w-prose
-                                                                             shadow-md))
+                                                 ,(field-textarea #:label (G_ "what it means")
+                                                                  #:name "description"
+                                                                  #:rows 2)
                                                  (div ,(date-input (G_ "due on")
                                                                    "due-on"))
                                                  ,(submit-button (G_

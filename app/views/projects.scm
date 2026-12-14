@@ -104,7 +104,7 @@
                                              #:icon-css '(text-md))
                                       ,(G_ "delete"))))
           (small (@ (class ,(mk-class '(font-mono text-onyx-700
-                                                  dark:text-stone-500
+                                                  dark:text-stone-300/75
                                                   text-sm
                                                   ml-auto))))
                  ,human-id))))
@@ -354,7 +354,7 @@ everyone."
                ,@(if owner
                      (list `(span (@ (class ,(mk-class '(text-sm
                                                          text-onyx-500
-                                                         dark:text-stone-500))))
+                                                         dark:text-stone-300/75))))
                                   ,(G_ "owner"))
                            (chip owner))
                      '())
@@ -362,7 +362,7 @@ everyone."
                      '()
                      (append (list `(span (@ (class ,(mk-class '(text-sm
                                                                  text-onyx-500
-                                                                 dark:text-stone-500))))
+                                                                 dark:text-stone-300/75))))
                                          ,(G_ "shared with")))
                              (map (lambda (id) (chip (team-name id))) shared))))))))
 
@@ -402,7 +402,7 @@ everyone."
                                     gap-2
                                     sm:gap-4))))
         (p (@ (class ,(mk-class '(text-xs sm:text-sm text-onyx-500
-                                          dark:text-stone-500 leading-6))))
+                                          dark:text-stone-300/75 leading-6))))
            ,(G_
              "Tip: Use Tab to navigate projects and Enter/Space to expand or collapse cards."))
         (div (@ (class ,(mk-class '(flex flex-row gap-3 sm:gap-4 pt-1 sm:pt-0))))
@@ -482,7 +482,7 @@ everyone."
                                                         uppercase
                                                         tracking-wide
                                                         text-onyx-500
-                                                        dark:text-stone-500))))
+                                                        dark:text-stone-300/75))))
                       ,(G_ "project picture"))
                (div (@ (class ,(mk-class '(flex flex-row flex-wrap
                                                  items-center gap-2))))
@@ -513,7 +513,7 @@ everyone."
                                           (avatar-refusal G_ avatar-error)))
                (p (@ (class ,(mk-class '(text-xs
                                         text-onyx-500
-                                        dark:text-stone-500))))
+                                        dark:text-stone-300/75))))
                   ,(G_
                     "A PNG, JPEG, GIF or WebP picture. Leave it empty and the project is drawn with the first letter of its name."))))))
 
@@ -640,10 +640,10 @@ everyone."
                                                  #:name 'vcs-url
                                                  #:value (uri-decode vcs-url)
                                                  #:required #f)
-                                         ,(textarea #:label (G_ "description")
-                                                    #:name 'description
-                                                    #:value description
-                                                    #:required #f)
+                                         ,(field-textarea #:label (G_ "description")
+                                                          #:name 'description
+                                                          #:value description
+                                                          #:required #f)
                                          ;; The statuses this project's own
                                          ;; tickets move through.  Left
                                          ;; empty, the project uses the
@@ -654,14 +654,14 @@ everyone."
                                          ;; reads back: one status to a
                                          ;; line, its five fields separated
                                          ;; by `|'.
-                                         ,(textarea #:label (G_
+                                         ,(field-textarea #:label (G_
                                                              "ticket statuses")
-                                                    #:name 'ticket-statuses
-                                                    #:value ticket-statuses
-                                                    #:required #f)
+                                                          #:name 'ticket-statuses
+                                                          #:value ticket-statuses
+                                                          #:required #f)
                                          (p (@ (class ,(mk-class '(text-sm
                                                                    text-onyx-500
-                                                                   dark:text-stone-500))))
+                                                                   dark:text-stone-300/75))))
                                             ,(G_
                                               "One status to a line: value | label | icon | glyph | bucket, where bucket is open, done or rejected. Leave empty to use the instance's statuses."))
                                          ;; Who this project is for.  An
@@ -739,7 +739,7 @@ everyone."
                                                     (list `(p (@ (class ,(mk-class
                                                                           '(text-sm
                                                                             text-onyx-500
-                                                                            dark:text-stone-500))))
+                                                                            dark:text-stone-300/75))))
                                                               ,(G_
                                                                 "there are no teams yet. Name one on the teams page and it can be shared here.")))
                                                     (map (lambda (team)

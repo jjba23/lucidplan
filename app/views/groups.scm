@@ -32,7 +32,7 @@
                                               dark:text-stone-300))))
               ,(assq-ref u 'username))
         (span (@ (class ,(mk-class '(text-sm text-onyx-500
-                                            dark:text-stone-500))))
+                                            dark:text-stone-300/75))))
               ,(assq-ref u 'email))))
 
 (define* (groups-page G_
@@ -67,7 +67,7 @@
                                     ,(submit-button (G_ "create the team")))
                               ,@(if (nil? teams)
                                     (list `(p (@ (class ,(mk-class '(text-onyx-500
-                                                                     dark:text-stone-500))))
+                                                                     dark:text-stone-300/75))))
                                               ,(G_
                                                 "no teams yet. A team is worth naming once two projects are shared with the same people.")))
                                     '())
@@ -135,7 +135,7 @@
                                          (h3 (@ (class ,(mk-class '(text-sm font-semibold uppercase tracking-wide text-onyx-500 dark:text-stone-300))))
                                              ,(G_ "who is in it"))
                                          ,@(if (nil? members)
-                                               (list `(p (@ (class ,(mk-class '(text-onyx-500 dark:text-stone-500))))
+                                               (list `(p (@ (class ,(mk-class '(text-onyx-500 dark:text-stone-300/75))))
                                                          ,(G_
                                                            "nobody yet. A team with nobody in it is a name waiting for its people.")))
                                                '())
@@ -158,7 +158,7 @@
                                          (h3 (@ (class ,(mk-class '(text-sm font-semibold uppercase tracking-wide text-onyx-500 dark:text-stone-300))))
                                              ,(G_ "add somebody"))
                                          ,@(if (nil? others)
-                                               (list `(p (@ (class ,(mk-class '(text-onyx-500 dark:text-stone-500))))
+                                               (list `(p (@ (class ,(mk-class '(text-onyx-500 dark:text-stone-300/75))))
                                                          ,(G_
                                                            "every account on this instance is already in this team.")))
                                                (list `(form (@ (method POST)

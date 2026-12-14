@@ -39,6 +39,7 @@
             stylesheet
             stylesheet-file
             scan-directories
+            framework-directory
             scanned-classes
             quoted-classes
             defines-class?
@@ -63,9 +64,34 @@
 ;;; in: the views and the library are Scheme, and the scripts add a class to a
 ;;; card while it is dragged.  The pruner takes one directory per call, so each
 ;;; is read on its own and the answer is their union.
-(define scan-directories
-  '((scheme "app" "lib")
-    (js "pub/js")))
+;;;
+;;; The framework's own sources are read beside the tree, because a component
+;;; names most of what it wears in its defaults and those defaults are the half
+;;; of a page this repository never quotes: a `select' says which plate it
+;;; wears, a card body says its own padding, a `stat-card' says the ink its
+;;; label is set in.  A class the scan never sees is a rule the prune drops, so
+;;; the component renders with whatever the other theme would have said --
+;;; what that looked like was a pale grey pill on a near-black page and a card
+;;; body flush against its own edges.  Guile's load path is what names the
+;;; release being built against, so there is no second version to keep in step.
+(define (framework-directory)
+  "The directory the framework's sources are installed in, or #f without one.
+
+The load path may name a merged profile, where every module is a symlink into
+the store, and a walk that follows no symlinks would find the directory and
+then read none of it -- so the answer is the file's real path, one level up."
+  (let ((found (search-path %load-path "hygguile/hygguile.scm")))
+    (and found (dirname (canonicalize-path found)))))
+
+(define (scan-directories)
+  "The directories to scan, and the language each is written in.
+
+The framework's is absent rather than guessed at when it cannot be found: a
+build that cannot see it still writes a stylesheet, and the pages it serves
+are then missing the classes its components name."
+  (let ((framework (framework-directory)))
+    `((scheme "app" "lib" ,@(if framework (list framework) '()))
+      (js "pub/js"))))
 
 ;;; A class list is quoted data -- `'(text-3xl md:text-5xl)' handed to a
 ;;; component, `'(bg-stone-100/75)' bound to a name and appended into one,
@@ -100,7 +126,7 @@ same reader serves both languages."
       (parameterize ((scan-mode (car root))
                      (scan-extractors (list quoted-classes)))
         (append-map scan-used-classes (cdr root))))
-    scan-directories)))
+    (scan-directories))))
 
 ;; What can stand in front of the dot that opens a class selector: the start of
 ;; the sheet, a block or selector boundary, or the space of a descendant.

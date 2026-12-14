@@ -77,6 +77,24 @@
                             #:name "the words only a screen reader reads")
                (assert-true (defines-class? sheet "border-t-4")
                             #:name "the border a dragged card takes"))
+         ;; A component names most of what it wears in its own defaults --
+         ;; the plate a `select' is painted on, the padding a card body has,
+         ;; the ink a `stat-card' sets its label in -- and a default is a
+         ;; class this repository never quotes.  A scan that reads only this
+         ;; tree drops them, and the component then renders with whatever the
+         ;; theme it is not in would have said: a pale grey pill on a
+         ;; near-black page, a label the colour of the card behind it.  So the
+         ;; framework's own sources are scanned beside the views, and these
+         ;; three are the classes that show it.
+         (test "it answers for the classes a component names in its defaults"
+               (assert-true (and (framework-directory) #t)
+                            #:name "the framework's sources are on the load path")
+               (assert-true (defines-class? sheet "dark\\:bg-onyx-700")
+                            #:name "the plate a select wears in the dark theme")
+               (assert-true (defines-class? sheet "px-6")
+                            #:name "the padding a card body wears")
+               (assert-true (defines-class? sheet "dark\\:text-stone-500")
+                            #:name "the ink a stat-card sets its label in"))
          (test "the views ask for no opacity step the framework lacks"
                ;; `unsupported-steps' reads the release stylesheet, which a
                ;; build leaves in /tmp; without it the build's own report is the

@@ -210,7 +210,7 @@ carries no link and no button."
                                                   mine)))
                                (list `(p (@ (class ,(mk-class '(text-sm
                                                                 text-onyx-500
-                                                                dark:text-stone-500))))
+                                                                dark:text-stone-300/75))))
                                          ,(G_ "no tickets in this epic yet"))))
                            (if can-edit?
                                (list `(div (@ (class ,(mk-class '(flex
@@ -281,7 +281,7 @@ carries no link and no button."
 (define (epic-progress-node G_ done total)
   (if (zero? total)
       `(span (@ (class ,(mk-class '(text-xs text-onyx-500
-                                            dark:text-stone-500
+                                            dark:text-stone-300/75
                                             shrink-0))))
              ,(G_ "empty"))
       `(span (@ (class ,(mk-class '(flex flex-row items-center gap-2
@@ -295,7 +295,7 @@ carries no link and no button."
                                              (round (* 100 (/ done total)))))))))
              (small (@ (class ,(mk-class '(text-xs tabular-nums
                                                   text-onyx-500
-                                                  dark:text-stone-500))))
+                                                  dark:text-stone-300/75))))
                     ,(format #f "~a/~a" done total)))))
 
 ;;; ===== The form =====
@@ -340,13 +340,13 @@ carries no link and no button."
                                                #:required #t)
                                        (p (@ (class ,(mk-class '(text-sm
                                                                  text-onyx-500
-                                                                 dark:text-stone-500))))
+                                                                 dark:text-stone-300/75))))
                                           ,(G_
                                             "The name this epic is named by in an address -- letters, digits and dashes -- the way a number names a ticket."))
-                                       ,(textarea #:label (G_ "what it is for")
-                                                  #:name 'description
-                                                  #:value description
-                                                  #:required #f)
+                                       ,(field-textarea #:label (G_ "what it is for")
+                                                        #:name 'description
+                                                        #:value description
+                                                        #:required #f)
                                        (div (@ (class ,(mk-class '(flex flex-row
                                                                          gap-3
                                                                          items-center

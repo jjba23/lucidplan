@@ -306,7 +306,8 @@ written here rather than left to the component."
 
 (define* (field-select #:key label name options
                         (on-change #f) (help-text #f) (error #f)
-                        (required #f) (select-flex-css '()))
+                        (required #f) (select-flex-css '())
+                        (label-css field-label-classes))
   "A dropdown in the house recipe: the field's label, and its own size.
 
 `select' is the framework's, and this is the same reduction `field' makes of
@@ -319,11 +320,53 @@ line rather than as the widest thing in the pane."
           #:help-text help-text
           #:error error
           #:required required
-          #:label-css field-label-classes
+          #:label-css label-css
           #:select-classes (append field-input-classes '(cursor-pointer))
           #:select-flex-css (if (null? select-flex-css)
                                 field-stack-classes
                                 select-flex-css)))
+
+(define field-textarea-classes
+  '(w-full max-w-prose p-4 rounded-xl
+    border-2 border-stone-500/25 dark:border-onyx-100/25
+    bg-stone-100/75 dark:bg-onyx-700/50
+    text-onyx-500 dark:text-stone-100
+    leading-7 shadow-sm resize-y
+    transition-colors duration-150
+    focus-visible:outline-2 focus-visible:outline-offset-2
+    outline-jeans-blue-500))
+
+(define* (field-textarea #:key label name (id #f) (value "")
+                         (placeholder "") (rows #f) (cols #f)
+                         (required #f) (help-text #f) (error #f)
+                         (textarea-css field-textarea-classes))
+  "A multi-line field in the house recipe: the field's label, and its size.
+
+The framework's own textarea is `bg-stone-300/75' in both themes -- an eighty
+percent stone in a dark page -- because the dark half of that pair is a class
+this repository never quotes, so the pruned sheet has no rule for it.  What
+that looked like was a pale block under a pale label on a near-black card.
+This is the same field with a surface that belongs to the theme, written down
+where the stylesheet can see it; see `field' for the one-line fields.
+
+A field that says its ROWS is as tall as those rows; one that does not is given
+the roomy height a description wants, because a box for a paragraph left at the
+platform's default of two lines is a box a reader drags open first."
+  (textarea #:label label
+            #:name name
+            #:id id
+            #:value value
+            #:placeholder placeholder
+            #:rows rows
+            #:cols cols
+            #:required required
+            #:help-text help-text
+            #:error error
+            #:label-css field-label-classes
+            #:textarea-css (if rows
+                              textarea-css
+                              (append textarea-css '(min-h-72)))
+            #:textarea-flex-css field-stack-classes))
 
 ;;; ===== The head of a page =====
 ;;; A page a reader works on says what it is in one line and, under it, what it
@@ -1084,6 +1127,7 @@ nothing about going anywhere."
     quiet-submit
     field
     field-select
+    field-textarea
     page-heading
     render-page
     asset-href
@@ -1179,7 +1223,7 @@ translated when it is one of the shipped labels."
                        '(text-olive-700 dark:text-olive-300
                                         border-olive-500/75 dark:border-olive-500/75)]
                       [else
-                        '(text-onyx-500 dark:text-stone-500
+                        '(text-onyx-500 dark:text-stone-300/75
                                         border-stone-300/75 dark:border-onyx-100/75)]))))
 
 (define-public (render-due-badge G_ due-on . today-arg)
@@ -1415,7 +1459,7 @@ to draw when MESSAGE is @code{#f}."
 (begin
   (define* (org2html org
                      #:key (extra-paragraph-classes '(text-onyx-500
-                                                      dark:text-stone-500
+                                                      dark:text-stone-300/75
                                                       text-md)))
     (parameterize ((link-classes '(text-jeans-blue-500
                                    hover:text-jeans-blue-700
@@ -1425,11 +1469,11 @@ to draw when MESSAGE is @code{#f}."
                    (italic-classes '(italic))
                    (ordered-list-classes '(list-decimal ml-3))
                    (ordered-list-item-classes '(font-sans text-onyx-500
-                                                          dark:text-stone-500
+                                                          dark:text-stone-300/75
                                                           text-md leading-7))
                    (unordered-list-classes '(list-disc ml-3))
                    (unordered-list-item-classes '(font-sans text-onyx-500
-                                                            dark:text-stone-500 text-md
+                                                            dark:text-stone-300/75 text-md
                                                             leading-7))
                    (heading-classes (lambda (level)
                                       (case level
@@ -1453,7 +1497,7 @@ to draw when MESSAGE is @code{#f}."
                    (paragraph-classes (append extra-paragraph-classes
                                               '(font-sans leading-7 max-w-196
                                                           wrap-break-word)))
-                   (bold-classes '(font-bold text-onyx-500 dark:text-stone-500))
+                   (bold-classes '(font-bold text-onyx-500 dark:text-stone-300/75))
                    (example-block-classes '(bg-stone-300/75
                                             dark:bg-onyx-700/75
                                             text-onyx-700

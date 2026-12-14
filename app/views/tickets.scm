@@ -67,7 +67,7 @@
 ;;; answers under them.
 (define %label-face
   (mk-class '(font-sans text-xs font-medium uppercase tracking-wide
-                        text-onyx-500 dark:text-stone-500)))
+                        text-onyx-500 dark:text-stone-300/75)))
 
 ;;; What a ticket's own reference is written in: the project and the number,
 ;;; told apart from the title and from every other line by its face rather than
@@ -75,7 +75,7 @@
 ;;; ticket, not a heading, so it is quieter than the title it sits under.
 (define %mono-face
   (mk-class '(font-mono text-xs sm:text-sm
-                        text-onyx-500 dark:text-stone-500)))
+                        text-onyx-500 dark:text-stone-300/75)))
 
 ;;; The card a ticket's row is the first line of.  It is one card from top to
 ;;; bottom: the row a reader clicks, and -- beneath it -- the ticket itself,
@@ -140,7 +140,7 @@
          (strong ,(format-duration minutes))
          " "
          (small (@ (class ,(mk-class '(text-xs text-onyx-500
-                                               dark:text-stone-500))))
+                                               dark:text-stone-300/75))))
                 ,(format #f "(~a h)" (format-hours minutes)))))
 
 ;;; =============================================================================
@@ -343,7 +343,7 @@ at the first of them."
                                       chip-tint-classes))))
          (small (@ (class ,(mk-class '(uppercase tracking-wide text-xs
                                                  text-onyx-500
-                                                 dark:text-stone-500))))
+                                                 dark:text-stone-300/75))))
                 ,label)
          (span (@ (class ,(mk-class '(flex flex-row gap-1 items-center
                                            text-sm font-medium
@@ -550,7 +550,7 @@ at the first of them."
                                  (epic-chip epic)
                                  `(span (@ (class ,(mk-class '(text-sm
                                                                text-onyx-500
-                                                               dark:text-stone-500))))
+                                                               dark:text-stone-300/75))))
                                         ,(G_ "no epic")))))))
               '())
 
@@ -1154,7 +1154,7 @@ at the first of them."
                                     items-center
                                     my-1
                                     gap-4))))
-        (p (@ (class ,(mk-class '(text-sm text-onyx-500 dark:text-stone-500))))
+        (p (@ (class ,(mk-class '(text-sm text-onyx-500 dark:text-stone-300/75))))
            ,(G_
              "Tip: Use Tab to navigate tickets and Enter/Space to expand or collapse cards."))
 
@@ -1774,20 +1774,16 @@ at the first of them."
                                         #:required #t)
 
                                 ;; Status
-                                (div (@ (class ,field-face))
-                                     (label (@ (class ,label-face))
-                                            ,(G_ "status"))
-                                     (div ,(select #:name 'ticket-status
-                                                   #:on-change ""
-                                                   #:options status-opts)))
+                                ,(field-select #:label (G_ "status")
+                                           #:name "ticket-status"
+                                           #:on-change ""
+                                           #:options status-opts)
 
                                 ;; Type
-                                (div (@ (class ,field-face))
-                                     (label (@ (class ,label-face))
-                                            ,(G_ "type"))
-                                     (div ,(select #:name 'ticket-type
-                                                   #:on-change ""
-                                                   #:options type-opts)))
+                                ,(field-select #:label (G_ "type")
+                                           #:name "ticket-type"
+                                           #:on-change ""
+                                           #:options type-opts)
 
                                 ;; Priority
                                 (div (@ (class ,field-face))
@@ -1798,28 +1794,22 @@ at the first of them."
                                              #:value safe-prio))
 
                                 ;; Story points
-                                (div (@ (class ,field-face))
-                                     (label (@ (class ,label-face))
-                                            ,(G_ "story points"))
-                                     (div ,(select #:name 'estimate-points
-                                                   #:on-change ""
-                                                   #:options point-opts)))
+                                ,(field-select #:label (G_ "story points")
+                                           #:name "estimate-points"
+                                           #:on-change ""
+                                           #:options point-opts)
 
                                 ;; T-shirt size
-                                (div (@ (class ,field-face))
-                                     (label (@ (class ,label-face))
-                                            ,(G_ "size"))
-                                     (div ,(select #:name 'estimate-size
-                                                   #:on-change ""
-                                                   #:options size-opts)))
+                                ,(field-select #:label (G_ "size")
+                                           #:name "estimate-size"
+                                           #:on-change ""
+                                           #:options size-opts)
 
                                 ;; Assignee
-                                (div (@ (class ,field-face))
-                                     (label (@ (class ,label-face))
-                                            ,(G_ "assignee"))
-                                     (div ,(select #:name 'assignee
-                                                   #:on-change ""
-                                                   #:options assignee-opts)))
+                                ,(field-select #:label (G_ "assignee")
+                                           #:name "assignee"
+                                           #:on-change ""
+                                           #:options assignee-opts)
 
                                 ;; Labels: the words this project's own
                                 ;; vocabulary is made of, as one
@@ -1833,27 +1823,15 @@ at the first of them."
                                         #:value (labels-text labels))
                                 (p (@ (class ,(mk-class '(text-sm
                                                           text-onyx-500
-                                                          dark:text-stone-500))))
+                                                          dark:text-stone-300/75))))
                                    ,(G_
                                      "Words separated by commas: bug, needs-design, blocked-on-ops."))
 
                                 ;; Description
-                                ,(textarea #:label (G_ "description")
-                                           #:name "description"
-                                           #:required #f
-                                           #:value description
-                                           #:textarea-css '(leading-7 p-4
-                                                                      rounded-xl
-                                                                      border-stone-700
-                                                                      dark:border-onyx-100
-                                                                      dark:text-stone-300
-                                                                      dark:bg-onyx-700/75
-                                                                      bg-stone-300/75
-                                                                      border-2
-                                                                      min-h-72
-                                                                      min-w-90
-                                                                      shadow-md
-                                                                      min-w-prose))
+                                ,(field-textarea #:label (G_ "description")
+                                                 #:name "description"
+                                                 #:required #f
+                                                 #:value description)
 
                                 ;; Submit Button
                                 (div ,(submit-button (G_ "submit")))))))
@@ -1998,7 +1976,7 @@ at the first of them."
                      (span ,(value-or-dash new))))
               '())
           (small (@ (class ,(mk-class '(text-xs text-onyx-500
-                                                dark:text-stone-500))))
+                                                dark:text-stone-300/75))))
                  ,(recorded-at (assq-ref event
                                          'created-at))))))
 
@@ -2060,12 +2038,12 @@ at the first of them."
                (strong ,(if (string-null? author-name)
                           (G_ "somebody") author-name))
                (small (@ (class ,(mk-class '(text-xs text-onyx-500
-                                                     dark:text-stone-500))))
+                                                     dark:text-stone-300/75))))
                       ,(recorded-at (assq-ref comment
                                               'created-at))))
           ,@(if deleted?
               `((em (@ (class ,(mk-class '(text-sm text-onyx-500
-                                                   dark:text-stone-500))))
+                                                   dark:text-stone-300/75))))
                     ,(G_ "[removed]")))
               `((div (@ (class ,(mk-class '(text-md leading-7 max-w-prose
                                                     wrap-break-word))))
@@ -2085,22 +2063,10 @@ at the first of them."
                                (input (@ (type hidden)
                                          (name "parent-id")
                                          (value ,id)))
-                               ,(textarea #:label (G_ "your reply")
-                                          #:name "body"
-                                          #:required #t
-                                          #:rows 3
-                                          #:textarea-css '(leading-7 p-3
-                                                                     rounded-xl
-                                                                     border-stone-700
-                                                                     dark:border-onyx-100
-                                                                     dark:text-stone-300
-                                                                     dark:bg-onyx-700/75
-                                                                     bg-stone-300/75
-                                                                     border-2
-                                                                     min-h-24
-                                                                     w-full
-                                                                     max-w-prose
-                                                                     shadow-md))
+                               ,(field-textarea #:label (G_ "your reply")
+                                                #:name "body"
+                                                #:required #t
+                                                #:rows 3)
                                (div ,(submit-button (G_ "reply"))))))
               '())
           ,@(if removable?
@@ -2154,7 +2120,7 @@ run of cards."
        (span ,text)
        (span (@ (class ,(mk-class '(text-sm font-light
                                             text-onyx-500
-                                            dark:text-stone-500))))
+                                            dark:text-stone-300/75))))
              ,(format #f " (~a)" count))))
 
 ;; =============================================================================
@@ -2211,12 +2177,12 @@ run of cards."
                (span (@ (class ,(mk-class '(text-sm font-bold))))
                      ,(format-duration minutes))
                (small (@ (class ,(mk-class '(text-xs text-onyx-500
-                                                     dark:text-stone-500))))
+                                                     dark:text-stone-300/75))))
                       ,(format #f "~a h · ~a"
                                (format-hours minutes)
                                (or spent-on ""))))
           (small (@ (class ,(mk-class '(text-xs text-onyx-500
-                                                dark:text-stone-500))))
+                                                dark:text-stone-300/75))))
                  ,(if (string-null? author-name)
                     (G_ "somebody") author-name))
           ,@(if (and (string? comment)
@@ -2267,23 +2233,11 @@ run of cards."
                                                      "spent-on"
                                                      (or today
                                                        (today-iso)))))
-                              ,(textarea #:label (G_ "what was done")
-                                         #:name "comment"
-                                         #:rows 2
-                                         #:help-text (G_
-                                                      "the note that says what the hours bought")
-                                         #:textarea-css '(leading-7 p-3
-                                                                    rounded-xl
-                                                                    border-stone-700
-                                                                    dark:border-onyx-100
-                                                                    dark:text-stone-300
-                                                                    dark:bg-onyx-700/75
-                                                                    bg-stone-300/75
-                                                                    border-2
-                                                                    min-h-24
-                                                                    w-full
-                                                                    max-w-prose
-                                                                    shadow-md))
+                              ,(field-textarea #:label (G_ "what was done")
+                                               #:name "comment"
+                                               #:rows 2
+                                               #:help-text (G_
+                                                             "the note that says what the hours bought"))
                               (div ,(submit-button (G_ "log time")))))
                       '())))
     `(,@(if (pair? time-form)
@@ -2300,7 +2254,7 @@ run of cards."
                                     #:moderator? moderator?))
                entries)
           `((p (@ (class ,(mk-class '(text-sm text-onyx-500
-                                              dark:text-stone-500))))
+                                              dark:text-stone-300/75))))
                ,(G_ "no time logged yet")))))))
 
 ;; =============================================================================
@@ -2466,22 +2420,10 @@ run of cards."
                                     (action ,(format #f
                                                      "/tickets/~a/id/~a/comments"
                                                      project human-id)))
-                                 ,(textarea #:label (G_ "add a comment")
-                                            #:name "body"
-                                            #:required #t
-                                            #:rows 3
-                                            #:textarea-css '(leading-7 p-3
-                                                                       rounded-xl
-                                                                       border-stone-700
-                                                                       dark:border-onyx-100
-                                                                       dark:text-stone-300
-                                                                       dark:bg-onyx-700/75
-                                                                       bg-stone-300/75
-                                                                       border-2
-                                                                       min-h-24
-                                                                       w-full
-                                                                       max-w-prose
-                                                                       shadow-md))
+                                 ,(field-textarea #:label (G_ "add a comment")
+                                                  #:name "body"
+                                                  #:required #t
+                                                  #:rows 3)
                                  (div ,(submit-button (G_ "comment")))))
                          '()))
          (attachment-form (if editable?
@@ -2648,7 +2590,7 @@ run of cards."
                                            comments))
                               `((p (@ (class ,(mk-class '(text-sm
                                                           text-onyx-500
-                                                          dark:text-stone-500))))
+                                                          dark:text-stone-300/75))))
                                    ,(G_ "no comments yet")))))
                         #:frost 3
                         #:padding '(p-4 sm:p-6)
@@ -2696,7 +2638,7 @@ run of cards."
                                                                 'filename))
                                                   (small (@ (class ,(mk-class '(text-xs
                                                                                 text-onyx-500
-                                                                                dark:text-stone-500))))
+                                                                                dark:text-stone-300/75))))
                                                          ,(attachment-size-label
                                                            (assq-ref
                                                             attachment
@@ -2712,7 +2654,7 @@ run of cards."
                                                  '())))) attachments)
                               `((p (@ (class ,(mk-class '(text-sm
                                                           text-onyx-500
-                                                          dark:text-stone-500))))
+                                                          dark:text-stone-300/75))))
                                    ,(G_ "no attachments yet")))))
                         #:frost 3
                         #:padding '(p-4 sm:p-6)
@@ -2732,7 +2674,7 @@ run of cards."
                                                                     events)
                                                                `((p (@ (class ,(mk-class '(text-sm
                                                                                            text-onyx-500
-                                                                                           dark:text-stone-500))))
+                                                                                           dark:text-stone-300/75))))
                                                                     ,(G_
                                                                       "nothing recorded yet")))))
                         #:frost 3
@@ -2865,7 +2807,7 @@ run of cards."
                                                                                     (@
                                                                                      (class ,(mk-class '(text-xs
                                                                                                          text-onyx-500
-                                                                                                         dark:text-stone-500))))
+                                                                                                         dark:text-stone-300/75))))
                                                                                     ,(format
                                                                                       #f
                                                                                       "~a: ~a"
@@ -3026,7 +2968,7 @@ run of cards."
                                                                        revisions)
                                                                   `((p (@ (class ,(mk-class '(text-sm
                                                                                               text-onyx-500
-                                                                                              dark:text-stone-500))))
+                                                                                              dark:text-stone-300/75))))
                                                                        ,(G_
                                                                          "no versions yet")))))
                         #:frost 3

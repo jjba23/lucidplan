@@ -46,7 +46,7 @@
                            shadow-md) frosted-tint-classes)))
 
 (define %muted-face
-  (mk-class '(text-sm text-onyx-500 dark:text-stone-500)))
+  (mk-class '(text-sm text-onyx-500 dark:text-stone-300/75)))
 
 ;; A ladder is named by `deck-label', which is drawn from `(lucidplan html)'
 ;; rather than written here: a ticket's own page names the same two ladders
@@ -726,7 +726,7 @@
                        (span (@ (class ,(mk-class '(text-xs px-2 py-1
                                                           rounded-lg border-2
                                                           text-onyx-500
-                                                          dark:text-stone-500
+                                                          dark:text-stone-300/75
                                                           border-stone-300/75
                                                           dark:border-onyx-100/75))))
                              ,(deck-label G_ deck))
@@ -740,7 +740,7 @@
                                                                      border-2
                                                                      no-underline
                                                                      text-onyx-500
-                                                                     dark:text-stone-500
+                                                                     dark:text-stone-300/75
                                                                      border-stone-300/75
                                                                      dark:border-onyx-100/75))))
                                        ,(format #f "~a ~a"
@@ -754,7 +754,7 @@
                                                                         rounded-lg
                                                                         border-2
                                                                         text-onyx-500
-                                                                        dark:text-stone-500
+                                                                        dark:text-stone-300/75
                                                                         border-stone-300/75
                                                                         dark:border-onyx-100/75))))
                                           ,(G_ "closed")))))
