@@ -26,6 +26,22 @@ maak migrate
 
 ----------------------------------
 
+* v1.28.0 (2026-12-14)
+
+** Changed
+
+- **A page has three themes now, and the bar says which one is on.** The sun-and-moon button toggled between two themes and said neither what it was nor which theme was in force, so a reader arriving in the theme they wanted saw the same icon as one arriving in the theme they did not. The header carries a menu instead, offering light, dark and high contrast, and showing the theme being read.
+  
+  High contrast exists because "readable" is not one preference: a reader who needs a page with no translucency in it and every ink at full strength is not served by a dark theme that was designed to be quiet. It is the dark theme with its translations removed -- nothing on a black page keeps an alpha, the small inks go to full strength, the decorative wash behind the panes is taken away, and focus is drawn with a white ring three pixels wide. A reader who has never picked a theme now follows their system: dark if their system asks for a dark interface, high contrast if it asks for more contrast. A reader who has picked one keeps it.
+  
+  The theme is now applied before a page is painted rather than after it has loaded, so a page no longer arrives light and turns dark a moment later -- and the reader who needs the contrast theme no longer meets the theme they cannot read on the way to it.
+  
+  **A control is edged rather than framed, and the smallest words are bigger.** Every button the framework draws was framed by two pixels of a full-strength colour, which in a row of six reads as six things selected at once; a control now wears a one-pixel hairline in its own ink at a quarter strength, so the edge follows the control's colour instead of announcing one. Fields and menus are edged the same way.
+  
+  No page is set in eight pixels any more. The palette's smallest step was used for every chip, count and badge in the application -- the size a member count or a ticket count is written in -- and on a phone those were the words that could not be read at all. The smallest step a page uses is twelve pixels, and the house sheet adds the thirteen-pixel step the palette skips for a field's label and the hint under it.
+  
+  **A keyboard can now get past the header.** The first tab of a page reaches a `skip to the content` link, invisible until it has focus, which lands on the content rather than on the first of the header's six controls.
+
 * v1.27.2 (2026-12-14)
 
 ** Changed
