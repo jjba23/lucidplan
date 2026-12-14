@@ -641,6 +641,12 @@ move a row at a time, ~Home~ and ~End~ go to the first and the last, and typing
 the first letters of a row jumps to it. ~Enter~ chooses the row, and ~Escape~
 closes the menu without choosing.
 
+The first thing a page offers a keyboard is a way past its header: a
+~skip to the content~ link, invisible until it has focus, that goes straight to
+the page rather than to the first of the header's six controls. The theme menu
+beside those controls is a menu like the others, and it names the theme in force
+rather than the one it would switch to.
+
 ** Practical usage tips
 :PROPERTIES:
 :CUSTOM_ID: practical-usage-tips
@@ -652,8 +658,10 @@ help you out.
 - In any ~title~ or ~description~ field you can use the Org mode syntax (like in
   the [[https://www.gnu.org/software/emacs/][Emacs]] Org mode) and LucidPlan will automatically convert your markup to
   pretty HTML.
-- The theme button in the header switches between light and dark, and remembers
-  your choice.
+- The theme menu in the header offers light, dark and high contrast, shows the
+  one you are reading in, and remembers your choice. A page that has never been
+  given one follows your system: dark if your system asks for dark, high
+  contrast if it asks for more contrast.
 - The *go to* menu in the header jumps straight to any project's board.
 - Drag a ticket by its grip (the little dotted handle), never by the card
   itself, so that selecting the text of a ticket still means selecting it.
@@ -1336,6 +1344,53 @@ on the page at all -- no request leaves the reader's browser:
 #+begin_src scheme
 (define-public analytics-endpoint "")
 #+end_src
+
+*** Light, dark, and the theme with nothing left to squint at
+
+A page offers three themes, and the header carries one control for them: a menu
+that names the three and shows the one being read. It used to be an icon that
+toggled between two, which said neither what it was nor which one was in force;
+a menu says both, and a keyboard already knows how to work it.
+
+- ~light~ and ~dark~ are the two halves of the palette.
+- ~high contrast~ is the dark theme with its translations removed, and it is
+  spelled that way on the document: ~data-theme="dark"~ is what the palette's
+  own dark half reads, and ~data-contrast="more"~ is what
+  ~pub/css/lucidplan-luxe.css~ reads. Nothing that arrives on a black page keeps
+  an alpha: the translucent tints become opaque surfaces, the small inks go to
+  full strength, the decorative wash behind the panes is taken away, and focus
+  is drawn with a white ring three pixels wide. It is the theme for a reader who
+  needs a page that is legible rather than quiet.
+
+The choice is kept in ~localStorage~ under the same ~data-theme~ key the
+framework used, so a reader who has already picked a theme keeps it. A reader who
+never has follows their system: dark if the system asks for a dark interface,
+high contrast if it asks for more contrast. ~pub/js/theme.js~ is what decides,
+and it is written into the head rather than the foot of the page, so the theme is
+true before anything is painted -- a page that arrived light and turned dark a
+moment later is a page that flickered, and for the reader who needs the contrast
+theme it is a page that hurt to look at while it did.
+
+*** The words, and the edge of a control
+
+The palette generates sizes of 8, 12, 16, 20 and 24 pixels, with nothing between
+the two smallest. Eight is a caption nobody reads, so no page here asks for one:
+the smallest step a page uses is twelve. The house sheet adds the step the
+palette skipped -- ~.lp-small~, at thirteen pixels -- for the words a page says
+quietly: a field's label, the hint under it, a chip.
+
+A button is edged rather than framed. The framework draws two pixels of a
+full-strength colour around every one of them, which in a row of six reads as six
+things selected at once; a control written with the house recipes wears a
+one-pixel hairline in its own ink at a quarter strength, so the edge follows the
+control's own colour instead of announcing one. Fields and menus are edged the
+same way.
+
+A reader on a keyboard gets two things the markup owes them. The first tab of a
+page reaches a ~skip to the content~ link, which is invisible until it has focus
+and lands on the content rather than on the first of the header's controls; and
+focus anywhere is drawn with a ring of the accent colour, three pixels wide in
+the contrast theme.
 
 ** The server's log
 :PROPERTIES:

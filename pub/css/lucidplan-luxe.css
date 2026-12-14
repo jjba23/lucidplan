@@ -124,6 +124,22 @@
   color-scheme: dark;
 }
 
+/* ===== 1b. The step the palette does not have =====
+
+   The sizes the palette generates are 8, 12, 16, 20, 24 and up: a factor of
+   four between the two smallest, and nothing between them.  Eight pixels is a
+   caption nobody reads; twelve is a hint read with effort on a phone, and
+   where the two meet -- a field's label, the note under it, a chip -- is
+   exactly where a page is used rather than looked at.  So the house adds the
+   step the palette skipped, as a class of its own and not as a restatement of
+   `text-sm': an Olive size still wins wherever a view asks for one, which is
+   the ordering rule this sheet keeps. */
+
+.lp-small {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
 /* ===== 2. The edges of the glass =====
 
    Every frosted surface in the application -- the bar, the hero, every card
@@ -297,6 +313,77 @@
   .lp-quiet:hover {
     background: color-mix(in oklch, currentColor 14%, transparent);
   }
+}
+
+/* ===== 5b. The edge of a control =====
+
+   Every button the framework draws is framed by two pixels of a colour picked
+   to sit against its own plate -- `border-stone-700' around a green submit,
+   `border-onyx-300' around the light one the dark theme uses.  At two pixels
+   of full strength that is not an edge, it is an outline: six controls in a
+   row read as six things that have been selected at once, and the frame
+   out-shouts the word in it.
+
+   What a control wants is a hairline that belongs to it: one pixel, of the
+   control's own ink at a quarter of its strength.  `currentColor' is what
+   makes that one rule serve every control the pages build -- the ink of a
+   submit is near-white on green, the ink of an outline button is the card's
+   own, and the edge follows each without this sheet knowing which is which.
+
+   The selector is the one place here that names an Olive utility rather than a
+   class of its own, and it names it as an attribute because that is what the
+   utility is: `border-2' is how the framework says "this control has a
+   frame".  A control drawn without one -- every quiet button in a card, which
+   passes `#:border-size '()` -- has no such class and is not touched. */
+
+button[class*="border-2"] {
+  border-width: 1px;
+  border-color: color-mix(in oklch, currentColor 26%, transparent);
+}
+
+/* The same idea for a field: the house recipe already draws its own edge at a
+   quarter strength, and this is the one place that strength is named for the
+   controls the framework still draws. */
+
+input[class*="border-2"],
+select[class*="border-2"],
+textarea[class*="border-2"] {
+  border-width: 1px;
+  border-color: color-mix(in oklch, currentColor 22%, transparent);
+}
+
+/* ===== 5c. The way past the bar =====
+
+   The link that comes first in the document and is only ever wanted by a
+   reader on a keyboard: it is off the page until it has focus, and it lands
+   under the bar rather than behind it.  `clip-path' rather than `display: none'
+   is what keeps it focusable -- a hidden element cannot receive the tab that
+   would reveal it. */
+
+.lp-skip {
+  position: fixed;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 60;
+  padding: 0.6rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--lp-menu-ink);
+  background: var(--lp-menu-face);
+  box-shadow: 0 0 0 1px var(--lp-menu-edge), var(--lp-menu-shadow);
+  clip-path: inset(50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lp-skip:focus-visible {
+  clip-path: none;
+  opacity: 1;
+  pointer-events: auto;
+  outline: 3px solid var(--lp-accent);
+  outline-offset: 2px;
 }
 
 /* ===== 6. A window, not a card =====
@@ -1333,4 +1420,168 @@ lp-select.lp-select-needed .lp-select-control {
 select:not(.lp-select-native) option {
   color: var(--lp-menu-ink);
   background-color: var(--lp-menu-face);
+}
+
+/* ===== 18. The theme that stops being subtle =====
+
+   Three themes are offered, and the third one is not a fourth palette: it is
+   the dark theme with its translations removed.  That is why it travels as two
+   attributes -- `data-theme="dark"` is what the palette's own dark half reads,
+   and `data-contrast="more"` is what this sheet reads.  A theme written from
+   nothing would have to restate every colour the pages wear; this one only has
+   to say what a reader who asked for contrast should not have to look through.
+
+   Three things are taken away.  The alpha comes off every surface: a tint at
+   seventy-five percent over a colour wash is a surface whose contrast depends
+   on what is behind it, and behind it is a blur.  The small inks are lifted to
+   full strength, so the secondary words a page says are still secondary by
+   size and weight rather than by fading.  And the decorative wash goes
+   entirely -- the aurora and the grain are the one thing on a page that exist
+   to be looked *past*, which is not something a reader who asked for contrast
+   should have to do.
+
+   Focus is given a ring that can be found without hunting for it, and the
+   tokens the house components are drawn from are set to opaque values, so the
+   menus, the title bar and the skip link arrive already in this theme rather
+   than needing a second list here. */
+
+[data-contrast="more"] {
+  --lp-edge: rgba(255, 255, 255, 0.85);
+  --lp-edge-soft: rgba(255, 255, 255, 0.18);
+  --lp-hairline: rgba(255, 255, 255, 0.45);
+  --lp-sheen: rgba(255, 255, 255, 0.2);
+  --lp-spot: rgba(148, 190, 255, 0.3);
+  --lp-grain-opacity: 0;
+  --lp-accent: oklch(0.86 0.14 254);
+  --lp-accent-soft: oklch(0.86 0.14 254 / 0.5);
+  --lp-shadow-hover: none;
+  --lp-shadow-open: none;
+  --lp-menu-face: #000;
+  --lp-menu-ink: #fff;
+  --lp-menu-ink-dim: #e7e5e4;
+  --lp-menu-edge: #fff;
+  --lp-menu-hover: oklch(0.86 0.14 254 / 0.35);
+  --lp-menu-chosen: oklch(0.86 0.14 254 / 0.5);
+  --lp-menu-shadow: none;
+  color-scheme: dark;
+}
+
+[data-contrast="more"] .lp-aurora,
+[data-contrast="more"] .lp-grain {
+  display: none;
+}
+
+[data-contrast="more"] body {
+  background: #000;
+}
+
+/* Surfaces: the alpha off, the steps kept, so a card still reads as a card
+   above the page rather than as another sheet of the same black. */
+
+[data-contrast="more"] .dark\:bg-onyx-900\/75,
+[data-contrast="more"] .dark\:bg-onyx-900 {
+  background-color: #000;
+}
+
+[data-contrast="more"] .dark\:bg-onyx-700\/50 {
+  background-color: #111;
+}
+
+[data-contrast="more"] .dark\:bg-onyx-700\/75,
+[data-contrast="more"] .dark\:bg-onyx-700 {
+  background-color: #191919;
+}
+
+[data-contrast="more"] .dark\:bg-onyx-500\/90,
+[data-contrast="more"] .dark\:bg-onyx-500\/25 {
+  background-color: #2b2b2b;
+}
+
+[data-contrast="more"] .dark\:bg-onyx-100\/25 {
+  background-color: #3a3a3a;
+}
+
+[data-contrast="more"] .dark\:bg-jeans-blue-900\/75,
+[data-contrast="more"] .dark\:bg-jeans-blue-900 {
+  background-color: #06182e;
+}
+
+[data-contrast="more"] .dark\:bg-jeans-blue-700\/50 {
+  background-color: #0b2b52;
+}
+
+[data-contrast="more"] .dark\:bg-asparagus-700\/50,
+[data-contrast="more"] .dark\:bg-asparagus-900\/25 {
+  background-color: #14240f;
+}
+
+[data-contrast="more"] .dark\:bg-redwood-700\/50,
+[data-contrast="more"] .dark\:bg-redwood-900\/25 {
+  background-color: #2a1110;
+}
+
+[data-contrast="more"] .dark\:bg-olive-700\/50,
+[data-contrast="more"] .dark\:bg-olive-900\/25 {
+  background-color: #23230f;
+}
+
+[data-contrast="more"] .dark\:bg-floral-white-900\/25 {
+  background-color: #241f16;
+}
+
+/* Edges: a hairline that was a twentieth of an ink's strength becomes one a
+   reader can follow, which is the whole of what an edge is for. */
+
+[data-contrast="more"] .dark\:border-onyx-100\/25 {
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+[data-contrast="more"] .dark\:border-onyx-100\/50 {
+  border-color: rgba(255, 255, 255, 0.8);
+}
+
+[data-contrast="more"] .dark\:border-onyx-100\/75,
+[data-contrast="more"] .dark\:border-onyx-100 {
+  border-color: #fff;
+}
+
+[data-contrast="more"] .dark\:border-jeans-blue-300\/25 {
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+/* Inks: what was said quietly is said at full strength.  These are the two the
+   pages use for a word beside a word -- a label, a count, a hint. */
+
+[data-contrast="more"] .dark\:text-stone-300\/75 {
+  color: #fff;
+}
+
+[data-contrast="more"] .dark\:text-stone-500 {
+  color: #f5f5f4;
+}
+
+/* The two inks a page colours a link and a destructive word with were steps
+   picked to sit on a surface the dark theme no longer has -- a link at half
+   lightness is a link on a page whose background is not black.  On black they
+   are lifted to the lightness the page wants. */
+
+[data-contrast="more"] .dark\:text-jeans-blue-300 {
+  color: oklch(0.87 0.13 256);
+}
+
+[data-contrast="more"] .dark\:text-redwood-300 {
+  color: oklch(0.8 0.14 32);
+}
+
+/* And the focus ring, once for the whole document: the accent, two pixels
+   wide, becomes white and three, which is the difference between a ring a
+   keyboard reader finds and one they look for. */
+
+[data-contrast="more"] :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+[data-contrast="more"] .lp-quiet:hover {
+  background: color-mix(in oklch, currentColor 26%, transparent);
 }

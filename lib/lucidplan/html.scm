@@ -47,7 +47,7 @@
   (build-asset-library '("pub/js/tickets.js" "pub/js/symbanta.js"
                          "pub/js/password-strength.js" "pub/js/poker.js"
                          "pub/js/lp-select.js" "pub/js/search.js"
-                         "pub/js/lucidplan-luxe.js")))
+                         "pub/js/theme.js" "pub/js/lucidplan-luxe.js")))
 
 ;; The footer says only what a footer is for: what this instance is, under
 ;; which licence, where to read more, and how to get back to the top.  The
@@ -234,6 +234,67 @@ which is how the front page's language chooser ends up in its title bar."
                     #:extra-classes '(lp-quiet py-1 px-2 md:px-3
                                                max-w-prose cursor-pointer))))
 
+;;; ===== The theme a reader is reading in =====
+
+;;; A page has three themes and one control, and the control is a menu rather
+;;; than the icon this bar used to carry.  An icon that toggles says neither
+;;; what it is nor what is showing: a reader who arrives at a page already in
+;;; the theme they want sees the same sun-and-moon as one who does not, and a
+;;; screen reader announces a button as what it would do, never as what it has
+;;; done.  A menu names the three themes, shows the one in force, and is the
+;;; control a keyboard already knows how to work.
+;;;
+;;; The third of the three is high contrast, and it exists because "readable"
+;;; is not one preference: a reader who needs a page with no translucency in it
+;;; and every ink at full strength is not served by a dark theme that was
+;;; designed to be quiet.  What it is, and what this stylesheet does about it,
+;;; is written at section 18 of `pub/css/lucidplan-luxe.css'.
+;;;
+;;; The label is `sr-only': the words on the control already say what it is
+;;; (the theme in force) and its options say what it offers, so a visible label
+;;; above it in the bar would be a word spent on nothing.  A control still has
+;;; to have an accessible name, which is what that label is for.
+
+(define-public (theme-picker G_)
+  "The control a reader chooses the theme with: light, dark, high contrast.
+
+The rows are the three themes, each named in the reader's own language; see
+@code{pub/js/theme.js} for what choosing one does."
+  (select #:name 'theme
+          #:id 'theme
+          #:label (G_ "theme")
+          #:label-css '(sr-only)
+          #:select-classes '(lp-quiet py-1 px-2 lg:px-3
+                             max-w-prose cursor-pointer lowercase
+                             font-sans font-medium text-sm
+                             text-stone-300 dark:text-stone-300
+                             rounded-xl)
+          #:select-flex-css '(flex flex-col gap-2 w-fit)
+          #:options (map (lambda (row)
+                           (option #:value (car row)
+                                   #:content (cdr row)
+                                   #:selected-value "light"))
+                         `(("light" . ,(G_ "light"))
+                           ("dark" . ,(G_ "dark"))
+                           ("contrast" . ,(G_ "high contrast"))))))
+
+;;; ===== The way past the bar =====
+
+;;; A page begins with its header, and the header is a row of controls -- six of
+;;; them before a reader reaches a word of the content.  That is the cost every
+;;; site with a navigation pays, and the way out of it is the oldest
+;;; accessibility affordance there is: a link, first in the document, that goes
+;;; straight to the content on the one press a keyboard reader would otherwise
+;;; spend six tabs on.  It stays invisible until it has focus, because a sighted
+;;; reader with a pointer never needs it; the styles are `lp-skip' in
+;;; `pub/css/lucidplan-luxe.css'.
+
+(define-public (skip-link G_)
+  "A link to the page's content: first in the document, hidden until focused."
+  `(a (@ (class ,(mk-class '(lp-skip)))
+         (href "#content"))
+      ,(G_ "skip to the content")))
+
 ;;; ===== Controls that stay out of the way =====
 
 ;;; A card is a surface already.  Filling it with a second row of plates --
@@ -260,7 +321,7 @@ which is how the front page's language chooser ends up in its title bar."
   '(flex flex-col gap-2 my-3))
 
 (define field-label-classes
-  '(text-sm font-medium text-onyx-500 dark:text-stone-300))
+  '(lp-small font-medium text-onyx-500 dark:text-stone-300))
 
 (define field-input-classes
   '(w-full max-w-md px-3 py-2 text-md font-sans rounded-xl
@@ -444,8 +505,9 @@ gradient inks from, so the warm wash is a light of that rather than the
 `naples-yellow' of the framework's general palette, which this instance's
 stylesheet does not carry at all."
   `((div (@ (aria-hidden "true")
-            (class ,(mk-class '(pointer-events-none fixed inset-0 z-0
-                                                    overflow-hidden))))
+            (class ,(mk-class '(lp-aurora
+                                pointer-events-none fixed inset-0 z-0
+                                overflow-hidden))))
          (div (@ (class ,(mk-class '(absolute top-0
                                               left-0
                                               w-128
@@ -733,22 +795,36 @@ them, all of them files of this instance (see @code{maak fetch-assets})."
   `((script (@ (type "text/javascript"))
             "document.documentElement.classList.add('lp-js');")))
 
+(define (shell-theme-script)
+  "The script that paints the theme a reader chose, written into the head.
+
+It is here rather than with the scripts at the end of the body because the
+theme has to be true before the page is first painted: a page that arrived
+light and turned dark a moment later is a page that flickered, and for a
+reader who needs the contrast theme it is a page that hurt to look at for as
+long as it took.  It also owns the two attributes the palette and the house
+stylesheet read, which the framework's own toggle only half knew about; see
+@code{pub/js/theme.js} for what it does and why the third theme travels as a
+second attribute."
+  `((script (@ (type "text/javascript"))
+            ,(assoc-ref asset-library "pub/js/theme.js"))))
+
 (define (shell-resources)
   "The stylesheets and scripts a page of this shell needs.
 
 This is the framework's own recommended set with the two pieces that
 reached another host replaced: the fonts and the icon face are this
-instance's, and every other piece was already written into the page."
+instance's, and every other piece was already written into the page.  The
+framework's own theme scripts are the one thing left out: this instance
+has three themes rather than two, and `pub/js/theme.js' is what paints them."
   (list (shell-fonts)
         (shell-icon-stylesheet)
         (fly-out-css)
         (hygguile-extras-css)
         `(noscript ,@(no-js-css))
-        (toggle-dark-theme-js)
         (copy-pre-inner-text-js)
         (show-notifications-from-url-js)
         (carousel-button-js)
-        (remember-dark-theme-js)
         (color-show-js)
         (fly-out-js)
         (code-sample-js)
@@ -954,39 +1030,11 @@ nothing about going anywhere."
                                                #:label (G_ "about")
                                                #:href "/about")
 
-                                    ;; Theme Toggle
-                                    ,(ui-mode-button #:icon ""
-                                                     #:size '(text-md)
-                                                     #:icon-css '(text-stone-300
-                                                                  dark:text-stone-300
-                                                                  text-md)
-                                                     #:family '(font-sans)
-                                                     #:background '()
-                                                     #:hover-background '()
-                                                     #:border-size '()
-                                                     #:border-color '()
-                                                     #:shadow '()
-                                                     #:content `((div ,(icon
-                                                                        #:type 'sun
-                                                                        #:icon-css '(text-md
-                                                                                     lg:text-lg
-                                                                                     text-stone-300
-                                                                                     dark:text-stone-300))
-                                                                      ,(icon
-                                                                        #:type 'moon
-                                                                        #:icon-css '(text-md
-                                                                                     lg:text-lg
-                                                                                     text-stone-300
-                                                                                     dark:text-stone-300))))
-                                                     #:color '(text-stone-300
-                                                               dark:text-stone-300)
-                                                     #:weight '(font-light)
-                                                     #:extra-classes '(lp-quiet
-                                                                       py-1
-                                                                       px-2
-                                                                       lg:px-3
-                                                                       max-w-prose
-                                                                       cursor-pointer))
+                                    ;; The theme: the one control in the bar
+                                    ;; that says what it is showing rather
+                                    ;; than what it would do.
+                                    ,(theme-picker G_)
+
                                     ;; Dropdown Select
                                     ,project-select))
                              #:tag 'header
@@ -1029,8 +1077,11 @@ nothing about going anywhere."
                                                ;; shell needs, each one this instance's own.
                                                ,@(shell-resources)
                                                ;; Whether this page may animate at
-                                               ;; all: said before the body is read.
+                                               ;; all, and which theme it is in:
+                                               ;; both said in the head, before
+                                               ;; anything is painted.
                                                ,@(shell-polish-flag)
+                                               ,@(shell-theme-script)
 
                                                (link (@ (rel "shortcut icon")
                                                         (href ,(asset-href
@@ -1099,12 +1150,21 @@ nothing about going anywhere."
                                                ;; The colour the panes above frost.
                                                ,(aurora-backdrop)
                                                ,notification-tray
+                                               ;; A way past the bar for a reader
+                                               ;; on a keyboard: the first thing
+                                               ;; tabbed to, invisible until it
+                                               ;; is focused, and it lands on the
+                                               ;; content rather than on the
+                                               ;; first control of the bar.
+                                               ,(skip-link G_)
                                                ,(with-footer #:main `((div (@ (class ,(mk-class '(flex
                                                                                                   flex-col
                                                                                                   justify-between
                                                                                                   min-h-96
                                                                                                   relative
-                                                                                                  z-10))))
+                                                                                                  z-10))
+                                                                                   (id "content")
+                                                                                   (tabindex "-1")))
                                                                            (div
                                                                             (@
                                                                              (class ,(mk-class '(flex
@@ -1123,6 +1183,8 @@ nothing about going anywhere."
     window-controls
     window-titlebar
     bar-link
+    skip-link
+    theme-picker
     quiet-link
     quiet-submit
     field
@@ -1213,7 +1275,7 @@ translated when it is one of the shipped labels."
 (define-public (due-badge-face state)
   "The classes a deadline in STATE is drawn with."
   (mk-class (append '(inline-flex flex-row gap-1 items-center
-                                  text-xs px-2 py-1 rounded-lg border-2
+                                  text-sm px-2 py-1 rounded-lg border-2
                                   font-medium)
                     (case state
                       [(overdue due-today)
@@ -1241,7 +1303,7 @@ deadline were not there, which is what it is."
       `((span (@ (class ,(due-badge-face state))
                  (title ,(format #f "~a" due-on)))
               ,(icon #:type 'calendar-blank
-                     #:icon-css '(text-xs))
+                     #:icon-css '(text-sm))
               ,(G_ (due-state-label state))
               "· "
               ,due-on))
