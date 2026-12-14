@@ -26,6 +26,16 @@ maak migrate
 
 ----------------------------------
 
+* v1.27.2 (2026-12-14)
+
+** Changed
+
+- **The dark theme paints its own surfaces.** The stylesheet a page reads is pruned to the classes this repository quotes, and a component names most of what it wears in its own defaults: the plate a `select` is painted on, the padding a card body has, the ink a `stat-card` sets its label in.  Those defaults were not in the file, so each component fell back to what the *light* theme says -- a pale grey pill on a near-black page, which is what the ticket form had become, and figure labels the colour of the card behind them.  The build now reads the framework's own sources beside this tree, found through Guile's load path, so a class a component names is a class the stylesheet answers for and nothing here has to be kept in step with a framework release by hand.
+  
+  A multi-line field is a house recipe now, as a one-line field already was: it wears a surface that belongs to the theme instead of the framework's eighty-percent stone in both, and a box that says its rows is as tall as those rows while a box for a paragraph is given the room that paragraph needs.  The five selects of the ticket form wear the same recipe as every other dropdown, so the form reads as a form rather than as a row of grey controls.
+  
+  What the theme says quietly is quieter now, not fainter: the secondary ink of the dark theme is a light grey at three-quarters, where it used to be a stone that the palette renders almost black.
+
 * v1.27.1 (2026-12-13)
 
 ** Changed
