@@ -26,6 +26,12 @@ maak migrate
 
 ----------------------------------
 
+* v1.29.0 (2026-12-17)
+
+** Changed
+
+- LucidPlan is published as a self-contained container image on GitHub Packages (ghcr.io/jjba23/lucidplan): the Containerfile builds the checkout, GNU Artanis and the Guile libraries the project pins on Alpine Linux, and its /app/serve entry point runs the server plus migrate and init-db with the image's own mutastructura; what a deployment owns stays in /etc/lucidplan (env.scm and lucidplan.db, linked into /app); compose.yaml runs the image on the host's loopback port; maak gains container-build, container-run and container-push; and .github/workflows/container.yml builds every push to trunk and publishes a v* tag as the version and latest.
+
 * v1.28.0 (2026-12-14)
 
 ** Changed
