@@ -26,6 +26,12 @@ maak migrate
 
 ----------------------------------
 
+* v1.29.3 (2026-12-17)
+
+** Changed
+
+- Projects, tickets and history whose rows hold an empty column render again, and pages rendered from a container image name no commit instead of running git.  The guile-dbi 3 driver the image builds answers SQL NULL with #<unspecified> where guile-dbi 2 answered #f, so a project with no url or vcs-url returned a 500 from uri-decode; db-read reads a NULL as #f again.  The footer and the window status strip check for a .git directory before asking git, so an image without one no longer writes /bin/sh: line 0: git: not found on every page.
+
 * v1.29.2 (2026-12-17)
 
 ** Changed
