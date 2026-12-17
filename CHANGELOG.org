@@ -26,6 +26,12 @@ maak migrate
 
 ----------------------------------
 
+* v1.29.1 (2026-12-17)
+
+** Changed
+
+- The container image fetches guile-uuid 0.9.1 from its GitHub mirror (github.com/jjba23/guile-uuid) instead of Codeberg, whose 503 broke the add step; the checksum is the GitHub archive's. The v1.29.0 container publish failed on that 503.
+
 * v1.29.0 (2026-12-17)
 
 ** Changed

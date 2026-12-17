@@ -192,16 +192,23 @@ RUN set -eu; \
 #   - `(artanis mvc model)' takes a `date-field' declaration's options as
 #     options.
 #
+# And the patch beside this file, which `manifest.scm' has no counterpart for:
+# the driver in this image is guile-dbi 3.3.0, whose SQLite driver calls a
+# fetched row "symbol loaded" rather than "row fetched", so `(artanis db)'
+# would otherwise throw on the first row of every query.
+#
 # Its configure.ac does not use automake, so autoreconf leaves the bundled
 # build-aux/config.sub in place -- and that copy predates `-musl' triples, which
 # is why the current one is copied in from automake before ./autogen.sh.
 ADD https://github.com/NalaGinrut/artanis/archive/17b157db763e722c6d565c0e44d07dfe83f3d651.tar.gz /tmp/artanis.tar.gz
+COPY packaging/container/artanis-db-rows-from-guile-dbi-3.patch /tmp/
 RUN set -eu; \
     echo "fff1e383a95d8cb7f915c9ae115e15a48c117e3d717ec5e5f51fa311bc7a2065  /tmp/artanis.tar.gz" \
       | sha256sum -c -; \
     mkdir -p /tmp/artanis; \
     tar xzf /tmp/artanis.tar.gz -C /tmp/artanis --strip-components=1; \
     cd /tmp/artanis; \
+    patch -p1 < /tmp/artanis-db-rows-from-guile-dbi-3.patch; \
     sed -i 's|(format #f "~a/prv/~a.sqlite3" (current-toplevel) dbname)|(string-append dbname ".db")|' artanis/db.scm; \
     sed -i 's|(apply date-field-handler (car opts) (cdr opts))|(apply date-field-handler name opts)|' artanis/mvc/model.scm; \
     cp /usr/share/automake-*/config.sub /usr/share/automake-*/config.guess build-aux/; \
@@ -209,7 +216,8 @@ RUN set -eu; \
     ./configure --prefix=/usr; \
     make -j"$(nproc)"; \
     make install; \
-    rm -rf /tmp/artanis /tmp/artanis.tar.gz
+    rm -rf /tmp/artanis /tmp/artanis.tar.gz \
+           /tmp/artanis-db-rows-from-guile-dbi-3.patch
 
 # ----------------------------------------------------------------------
 # Runtime
