@@ -49,6 +49,18 @@
                          "pub/js/lp-select.js" "pub/js/search.js"
                          "pub/js/theme.js" "pub/js/lucidplan-luxe.js")))
 
+;;; The commit the page names is read from the checkout the server runs from.
+;;; A directory without `.git' is not a checkout -- an unpacked archive, the
+;;; container image -- and asking git there starts a shell that fails and
+;;; writes its error into the log of every page render.  The container carries
+;;; neither `.git' nor git, so the check is what keeps the log quiet there.
+(define-public app-commit-sha
+  (lambda* (#:key (checkout (getcwd)))
+    "Return the short commit of the checkout at CHECKOUT, or an empty string."
+    (if (file-exists? (string-append checkout "/.git"))
+        (get-short-commit-sha)
+        "")))
+
 ;; The footer says only what a footer is for: what this instance is, under
 ;; which licence, where to read more, and how to get back to the top.  The
 ;; instance's own name and the addresses it points at are the operator's, so
@@ -100,7 +112,7 @@
                          #:href (config-ref 'license-url)
                          #:size '(text-sm)))
                 ,(mono (format #f "~a"
-                               (get-short-commit-sha))
+                               (app-commit-sha))
                        #:size '(text-sm)
                        #:weight '(font-light)))))
 

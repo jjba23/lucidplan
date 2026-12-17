@@ -47,5 +47,19 @@
                                         "<strong")
                                        #t #f)))))
 
+(define checkout-suite
+  (suite "A page in an image without a checkout"
+    (test "a copy that is not a checkout asks git nothing"
+      ;; The container image carries no .git and no git binary, so asking git
+      ;; there fails on every page and leaves a line of noise in the log.
+      (let ((dir (mkdtemp "/tmp/lucidplan-no-git-XXXXXX")))
+        (dynamic-wind
+          (lambda () dir)
+          (lambda ()
+            (assert-equal #:name "no commit is named and no shell is opened"
+              #:expect ""
+              #:got (app-commit-sha #:checkout dir)))
+          (lambda () (rmdir dir)))))))
+
 (define (spec)
-  (veritas-run escaping-suite))
+  (veritas-run escaping-suite checkout-suite))

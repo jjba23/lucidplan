@@ -170,7 +170,7 @@
                       (span (@ (aria-hidden "true")) "·")
                       (span ,(format #f "5 ~a" (G_ "workflow columns")))
                       (span (@ (class ,(mk-class '(ml-auto))))
-                            ,(get-short-commit-sha))))
+                            ,(app-commit-sha))))
                ;; Near-white glass: the tint the framework's own panes wear, lifted off its
                ;; milkiness just enough for the washes to reach the reader as a colour in
                ;; the glass rather than a colour of their own.
