@@ -792,6 +792,11 @@ If you want to run without Guix, read ~manifest.scm~ anyway: it lists exactly th
 packages you need. In some systems and situations you might also need to set a
 locale variable, like ~LC_ALL="en_US.utf8"~.
 
+Or a container engine and nothing else: the image the project publishes carries
+the checkout, Artanis and every Guile library LucidPlan is written with, so a
+host with Podman (or Docker) runs a release without Guix at all. See
+[[#running-it-in-a-container][Running it in a container]].
+
 ** Getting the code and entering the environment
 :PROPERTIES:
 :CUSTOM_ID: getting-the-code-and-entering-the-environment
@@ -1216,7 +1221,7 @@ By default the server listens on ~localhost:50025~.
 
 For production, use the production configuration (which sets the real host name)
 and, ideally, run LucidPlan as a [[https://www.gnu.org/software/shepherd/][Shepherd]] service so it starts on boot and is
-restarted if it falls over.
+restarted if it falls over; [[#running-it-in-a-container][the container]] is the route that needs no Guix.
 
 #+begin_src sh
 maak production-server
@@ -1259,6 +1264,90 @@ Here follows an example Shepherd service for a Guix System:
                 (default-value '())))
 
 #+end_src
+
+** Running it in a container
+:PROPERTIES:
+:CUSTOM_ID: running-it-in-a-container
+:END:
+
+LucidPlan is a self-contained container image as well as a checkout: the
+checkout, GNU Artanis and every Guile library the project pins, on Alpine Linux.
+Nothing in the image comes from a Guix store, so neither building nor running it
+needs Guix -- Podman (or Docker) is enough, and the
+[[#running-it][Shepherd service]] above is the route for a Guix machine.  Every
+release is published to GitHub Packages from its tag:
+
+#+begin_src sh
+podman pull ghcr.io/jjba23/lucidplan:latest
+#+end_src
+
+The image is built from ~Containerfile~, which ~maak container-build~ builds for
+the checkout as ~localhost/lucidplan:<version>~ and
+~localhost/lucidplan:latest~; ~maak container-run~ runs it in the foreground,
+~maak container-push~ publishes it, and ~.github/workflows/container.yml~ builds
+it on every push to =trunk= and publishes a =v*= tag to
+~ghcr.io/jjba23/lucidplan~ as the version and ~latest~.  Each library is fetched
+from the release tag ~channels.scm~ pins and verified by its SHA-256 in that
+file, and GNU Artanis is built from the commit the project pins, with the change
+~manifest.scm~ makes to its Guix package: the SQLite file is =<name>.db= in the
+working directory rather than under ~prv/~.
+
+*** The state directory
+:PROPERTIES:
+:CUSTOM_ID: the-state-directory
+:END:
+
+What a deployment owns is not in the image.  It is one directory mounted at
+~/etc/lucidplan~, whose contents the image links into ~/app~, where the server
+looks for them:
+
+| File                          | What it is                                                              |
+|-------------------------------+-------------------------------------------------------------------------|
+| =/etc/lucidplan/env.scm=      | the keys the instance seals sessions with, and what it says about itself, see [[#configuring-the-instance][Configuring the instance]] |
+| =/etc/lucidplan/lucidplan.db= | the projects, the tickets and the accounts, and the attachments and pictures an instance serves |
+
+The entry point ~/app/serve~ starts the server with ~conf/production.conf~,
+which listens on 127.0.0.1:50025 -- the host's loopback, where a reverse proxy
+in front of it connects -- so the container shares the host's network rather
+than publishing a port.  ~compose.yaml~ in the repository is that stack on one
+machine:
+
+#+begin_src sh
+LUCIDPLAN_STATE=/srv/lucidplan podman compose up -d
+#+end_src
+
+A new release is ~maak container-build~ in the new checkout and then
+~podman compose up -d~, which replaces the container because the image under the
+tag changed.  A machine that runs the published image names
+~ghcr.io/jjba23/lucidplan:latest~ in its ~compose.yaml~ instead of the local
+tag, and ~podman compose up -d~ pulls it.  Compose itself is a provider Podman
+calls out to, so the machine needs one (~podman-compose~ or ~docker-compose~)
+for ~podman compose~ to run.
+
+*** The database and its migrations
+:PROPERTIES:
+:CUSTOM_ID: the-database-and-its-migrations
+:END:
+
+The image carries [[https://github.com/jjba23/mutastructura][mutastructura]], which is what applies the SQL migrations of
+~resources/migrations/sqlite/~, so a deployment neither needs a Guix checkout
+nor a database tool of its own:
+
+#+begin_src sh
+# bring the database up to what this image expects
+podman run --rm -v /srv/lucidplan:/etc/lucidplan \
+  localhost/lucidplan:latest migrate
+
+# a new database, deleting the one that is there first, as `maak init-db` does
+podman run --rm -v /srv/lucidplan:/etc/lucidplan \
+  localhost/lucidplan:latest init-db
+#+end_src
+
+~migrate~ runs what ~maak migrate~ runs, the ledger read back included, so a
+database whose ledger has drifted from the files fails there rather than in a
+page that answers 500 (see [[#the-database][The database]]).  Neither ~serve~ nor
+any request applies migrations: an operator runs them before replacing the
+container.
 
 ** Creating the other users
 :PROPERTIES:
@@ -1495,7 +1584,10 @@ job by [[./.github/workflows/ci.yml][.github/workflows/ci.yml]], which calls
 rather than carrying the steps in this repository. The job is the same three
 tasks as it has always been -- ~maak-test~, ~pull-and-restart~ and
 ~maak-deploy~ -- run by the daemon that file names, and the build goes green or
-red according to what the deployment said it did.
+red according to what the deployment said it did. =.github/workflows/container.yml=
+builds the container image on every push to =trunk=, and publishes a =v*= tag to
+GitHub Packages, as described in [[#running-it-in-a-container][Running it in a
+container]].
 
 ~maak test~ runs the unit specs and then the integration suite, which is the
 whole of what a change has to pass. An integration spec does not call the

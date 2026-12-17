@@ -1,0 +1,45 @@
+# What the image's build context leaves out.  The checkout that lands in /app
+# is what a server serves: the sources, the pages, the stylesheets and scripts
+# a browser reads, the translations, the migrations and both configurations.
+# What is not that -- the tests, the TypeScript sources, the diagrams and the
+# manual's rendering -- is a developer's or a release's, not a server's.
+
+.git
+.gitignore
+.dockerignore
+.github
+.envrc
+.nrepl-port
+
+# A deployment's own files are the mount at /etc/lucidplan, never the image: a
+# key or a database in the build context would be baked in beside the
+# checkout's own links.
+env.scm
+*.db
+*.db-shm
+*.db-wal
+
+# Build products and development trees.
+tmp
+var
+docs
+doc
+test
+reports
+badges
+resources/ts
+resources/diagrams
+resources/olive-css
+tsconfig.json
+README.html
+README.org
+CHANGELOG.org
+AGENTS.md
+AI_POLICY.md
+VISION.md
+*.log
+*.po~
+
+# The Containerfile and its siblings are not something a running server reads.
+Containerfile
+compose.yaml

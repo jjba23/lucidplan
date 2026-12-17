@@ -1,0 +1,44 @@
+# How lucidplan runs as a container, on the machine that hosts it.
+#
+# `maak container-build' builds the image from Containerfile -- the checkout,
+# Artanis and the Guile libraries it is written with, self-contained -- and this
+# file runs it.  Nothing in the image comes from a Guix store: a deployment
+# needs Podman (or Docker), not Guix.
+#
+# What a deployment owns is kept outside the image, in one directory mounted
+# at /etc/lucidplan:
+#
+#   /srv/lucidplan/env.scm        the keys the instance seals sessions with, and
+#                                 what it says about itself
+#   /srv/lucidplan/lucidplan.db   the projects, the tickets and the accounts --
+#                                 the attachments and pictures too, which are
+#                                 rows of that database
+#
+# The image links those two into /app, where the server looks for them, so a
+# container started without the mount has no key to seal a session with and no
+# database to open.  A fresh database is made, and an existing one brought up to
+# what the source in front of it expects, with the image's own mutastructura:
+#
+#   podman run --rm -v /srv/lucidplan:/etc/lucidplan localhost/lucidplan:latest init-db
+#   podman run --rm -v /srv/lucidplan:/etc/lucidplan localhost/lucidplan:latest migrate
+#
+# `init-db' deletes the database that is there first, as `maak init-db' does.
+#
+# The port lucidplan listens on is the host's loopback (host.addr = 127.0.0.1,
+# host.port = 50025 in conf/production.conf), which is what a reverse proxy in
+# front of it connects to, so the container shares the host's network rather
+# than publishing a port.
+#
+# A new release is `maak container-build' in the new checkout and then
+# `podman compose up -d', which replaces the container because the image under
+# the tag changed.  Compose itself is a provider Podman calls out to, so the
+# machine needs one (`podman-compose' or `docker-compose') for `podman compose'
+# to run.
+services:
+  lucidplan:
+    image: localhost/lucidplan:latest
+    container_name: lucidplan
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ${LUCIDPLAN_STATE:-/srv/lucidplan}:/etc/lucidplan
