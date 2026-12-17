@@ -1,0 +1,35 @@
+artanis: read a row guile-dbi 3 fetches as a row
+
+`(artanis db)' reads a result set by asking the driver, after each
+`dbi-get_row', what it just did, and it knows two answers: "row fetched"
+and "row end".  Anything else is a failed read and the whole query throws
+-- which is a 500 on every page that reads the database.
+
+That is the vocabulary of guile-dbi 2.x.  The SQLite driver of guile-dbi
+3.x reports a row as "symbol loaded" and reports the end as "row end", so
+with 3.x every `DB-get-all-rows' and `DB-get-n-rows' call threw on its
+first row.
+
+Guix carries guile-dbi 2.1.8, so `manifest.scm' never needed this; the
+container image builds 3.3.0, which is why the image patches it in.
+
+--- a/artanis/db.scm
++++ b/artanis/db.scm
+@@ -472,7 +472,7 @@
+         (match reason
+           ("row end"
+            (reverse! result))
+-          ("row fetched"
++          ((or "row fetched" "symbol loaded")
+            (lp (dbi-get_row (<connection>-conn conn)) (cons next result)))
+           (else
+            (throw 'artanis-err 500 DB-get-all-rows
+@@ -504,7 +504,7 @@
+         (match reason
+           ("row end"
+            (reverse! result))
+-          ("row fetched"
++          ((or "row fetched" "symbol loaded")
+            (if (>= cnt n)
+                (reverse! result)
+                (lp (dbi-get_row (<connection>-conn conn))
