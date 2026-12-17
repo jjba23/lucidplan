@@ -26,6 +26,12 @@ maak migrate
 
 ----------------------------------
 
+* v1.29.2 (2026-12-17)
+
+** Changed
+
+- The container image reads guile-dbi 3 result sets the way that driver reports them: DB-get-all-rows and DB-get-n-rows now treat "query ok" as a row (the driver caches the first row in dbi-query and leaves the status there) and "missing stmt" as the end of an empty result, so pages that read the database no longer throw a 500 in the image. The v1.29.1 tag also lacked the artanis-db-rows-from-guile-dbi-3.patch file its Containerfile copies; it is in this release.
+
 * v1.29.1 (2026-12-17)
 
 ** Changed
