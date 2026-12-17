@@ -44,7 +44,8 @@
                                   sql-query?
                                   sql-query-sql
                                   sql-query-params)
-  #:export (quoted-sql-columns order-by-sql sql-query->literal db-read
+  #:export (quoted-sql-columns order-by-sql sql-query->literal
+                               dbi-row->scheme-alist db-read
                                db-write
                                bytes->base64 base64->bytes))
 
@@ -131,10 +132,24 @@ a mismatch is reported rather than silently mis-compiled."
   (if (sql-query? query)
       (sql-query->literal query) query))
 
+(define (dbi-row->scheme-alist row)
+  "Return ROW as kracht's scheme alist, with SQL NULL read as #f.
+
+guile-dbi 2 -- which the Guix shell builds -- answers a NULL column with #f,
+while guile-dbi 3, which the container image builds, answers #<unspecified>.
+That is not a value to a view: every page here reads #f as an absent column,
+and an unspecified reaches `uri-decode' and the formatters only to throw.  Both
+drivers read the same way from here on."
+  (map (lambda (pair)
+         (let ((value (cdr pair)))
+           (cons (car pair)
+                 (if (unspecified? value) #f value))))
+       (sql-row->scheme-alist row)))
+
 (define (db-read conn)
   (lambda (name query)
     (let* ((sql (query->sql query))
-           (rows (map sql-row->scheme-alist
+           (rows (map dbi-row->scheme-alist
                       (DB-get-all-rows (DB-query conn sql)))))
       (log-debug! "~a query: ~a" name sql)
       (log-debug! "~a rows: ~a" name (length rows))
